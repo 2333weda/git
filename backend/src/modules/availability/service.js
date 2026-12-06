@@ -1,0 +1,105 @@
+const { AppError } = require('../../lib/errors');
+const { getPool } = require('../../db/pool');
+const { loadRules } = require('../rule/service');
+const venueRepo = require('../venue/repository');
+
+const MINUTE = 60 * 1000;
+
+function dayStart(dateStr) {
+  const d = new Date(`${dateStr}T00:00:00+08:00`);
+  if (Number.isNaN(d.getTime())) throw AppError.validation([{ path: 'date', message: '日期格式应为 YYYY-MM-DD' }]);
+  return d;
+}
+
+function timeToMinutes(t) {
+  const [h, m] = String(t).split(':').map(Number);
+  return h * 60 + m;
+}
+
+/** 把时间格式化为 Asia/Shanghai 的 HH:mm */
+function formatHM(date) {
+  const shifted = new Date(new Date(date).getTime() + 8 * 3600 * 1000);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(shifted.getUTCHours())}:${p(shifted.getUTCMinutes())}`;
+}
+
+/** 生成某场地某日的三态时隙 */
+async function buildSlots(resource, dateStr, { occupied, maintenance }, granularity) {
+  const start = dayStart(dateStr);
+  const open = new Date(start.getTime() + timeToMinutes(resource.openHour) * MINUTE);
+  const close = new Date(start.getTime() + timeToMinutes(resource.closeHour) * MINUTE);
+  const step = granularity * MINUTE;
+
+  const occupiedSet = new Set(occupied.map((d) => new Date(d).getTime()));
+  const slots = [];
+
+  for (let t = open.getTime(); t < close.getTime(); t += step) {
+    const s = new Date(t);
+    const e = new Date(t + step);
+    let state = 'FREE';
+    if (occupiedSet.has(t)) {
+      state = 'FULL';
+    } else if (
+      maintenance.some((w) => s < new Date(w.endAt) && e > new Date(w.startAt))
+    ) {
+      state = 'MAINTENANCE';
+    }
+    slots.push({ start: formatHM(s), end: formatHM(e), state });
+  }
+  return slots;
+}
+
+/** S-01 空档查询：返回场地与当日时隙三态 */
+async function getAvailability(query) {
+  const rules = await loadRules();
+  const dateStr = query.date || new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const day = dayStart(dateStr);
+  const nextDay = new Date(day.getTime() + 24 * 3600 * 1000);
+
+  const resources = query.resource_id
+    ? [await venueRepo.findVenue(Number(query.resource_id))].filter(Boolean)
+    : await venueRepo.listVenues({
+        building: query.building,
+        venueType: query.venue_type,
+        capacityMin: query.headcount,
+      });
+  if (resources.length === 0) throw AppError.notFound('场地');
+
+  const pool = getPool();
+  const ids = resources.map((r) => r.id);
+  const [occupiedRows] = await pool.query(
+    `SELECT resource_id AS resourceId, slot_start AS slotStart FROM booking_slots
+      WHERE resource_id IN (?) AND slot_start >= ? AND slot_start < ?`,
+    [ids, day, nextDay],
+  );
+  const [maintenanceRows] = await pool.query(
+    `SELECT resource_id AS resourceId, start_at AS startAt, end_at AS endAt FROM maintenance_windows
+      WHERE resource_id IN (?) AND start_at < ? AND end_at > ?`,
+    [ids, nextDay, day],
+  );
+
+  const byResource = new Map(resources.map((r) => [r.id, { occupied: [], maintenance: [] }]));
+  for (const row of occupiedRows) byResource.get(row.resourceId)?.occupied.push(row.slotStart);
+  for (const row of maintenanceRows) byResource.get(row.resourceId)?.maintenance.push(row);
+
+  const venues = [];
+  let detailSlots = null;
+  for (const resource of resources) {
+    const ctx = byResource.get(resource.id);
+    const slots = await buildSlots(resource, dateStr, ctx, rules.MIN_SLOT_MINUTES);
+    const freeCount = slots.filter((s) => s.state === 'FREE').length;
+    venues.push({
+      id: resource.id,
+      name: resource.name,
+      building: resource.building,
+      venue_type: resource.venueType,
+      capacity: resource.capacity,
+      free_count: freeCount,
+    });
+    if (query.resource_id) detailSlots = slots;
+  }
+
+  return { date: dateStr, slots: detailSlots, venues };
+}
+
+module.exports = { getAvailability, formatHM, dayStart };

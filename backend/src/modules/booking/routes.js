@@ -4,6 +4,7 @@ const { authRequired } = require('../../middlewares/auth');
 const { validate } = require('../../middlewares/validate');
 const { AppError } = require('../../lib/errors');
 const service = require('./service');
+const checkinService = require('../checkin/service');
 
 const router = express.Router();
 
@@ -90,6 +91,25 @@ router.post('/:id/finish', async (req, res, next) => {
     next(err);
   }
 });
+
+/** 扫码签到（S-03） */
+router.post(
+  '/:id/checkin',
+  validate(z.object({ venue_token: z.string().min(4).max(64) })),
+  async (req, res, next) => {
+    try {
+      const data = await checkinService.checkin(
+        req.user.id,
+        Number(req.params.id),
+        req.validated.venue_token,
+        { ip: req.ip },
+      );
+      res.json({ data, request_id: req.id });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 module.exports = router;
 void AppError;

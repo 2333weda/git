@@ -1,6 +1,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { ping, getPool, closePool } = require('../src/db/pool');
+const { ping, getPool } = require('../src/db/pool');
+const { resetTestData } = require('./helpers/db');
 const service = require('../src/modules/booking/service');
 const { releaseNoShow } = require('../src/jobs/release-no-show');
 
@@ -17,18 +18,7 @@ function at(dayOffset, hh, mm = 0) {
 }
 
 async function cleanup() {
-  const pool = getPool();
-  await pool.query(
-    `DELETE FROM operation_logs WHERE actor_id IN (1,2) OR actor_role = 'SYSTEM'`,
-  );
-  await pool.query(
-    `DELETE FROM booking_slots WHERE booking_id IN (SELECT id FROM bookings WHERE user_id IN (1,2))`,
-  );
-  await pool.query('DELETE FROM bookings WHERE user_id IN (1,2)');
-  await pool.query('DELETE FROM credit_records WHERE user_id IN (1,2)');
-  await pool.query('DELETE FROM suspensions WHERE user_id IN (1,2)');
-  await pool.query('DELETE FROM notifications WHERE user_id IN (1,2)');
-  await pool.query('UPDATE users SET credit_score = 100 WHERE id IN (1,2)');
+  await resetTestData();
 }
 
 async function expectCode(promise, code) {
@@ -52,7 +42,6 @@ before(async () => {
 
 after(async () => {
   if (dbUp) await cleanup();
-  await closePool();
 });
 
 test('下单成功：状态 PENDING、生成预约号、写入 2 个时隙', async (t) => {
