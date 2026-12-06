@@ -4,6 +4,8 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { api } from '../api';
 
 const rows = ref([]);
+const TYPE_LABEL = { SEMINAR: '研讨室', STUDY: '自习区', COURT: '球场', PIANO: '琴房', OTHER: '其他' };
+const hm = (t) => String(t || '').slice(0, 5);
 const loading = ref(false);
 const createVisible = ref(false);
 const createForm = reactive({ code: '', name: '', building: '教学楼 A', venue_type: 'SEMINAR', capacity: 4, open_hour: '08:00', close_hour: '22:00' });
@@ -14,10 +16,49 @@ const maintenance = ref([]);
 const mwForm = reactive({ start_at: '', end_at: '', reason: '场地维护' });
 const qr = ref('');
 
+// 开放时段（周模板）
+const tplVisible = ref(false);
+const tplRows = ref([]);
+const weekLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+async function openTemplates(row) {
+  current.value = row;
+  tplVisible.value = true;
+  try {
+    const data = await api.templates(row.id);
+    const map = new Map((data.items || []).map((t) => [t.weekday, t]));
+    tplRows.value = weekLabels.map((label, i) => {
+      const hit = map.get(i + 1);
+      return { weekday: i + 1, label, start: hit ? hit.start : '08:00', end: hit ? hit.end : '22:00', enabled: !!hit };
+    });
+  } catch (err) {
+    ElMessage.error(err.message);
+  }
+}
+
+async function saveTemplates() {
+  const templates = tplRows.value
+    .filter((r) => r.enabled)
+    .map((r) => ({ weekday: r.weekday, start: r.start, end: r.end }));
+  if (!templates.length) return ElMessage.warning('至少保留一天开放时段');
+  try {
+    await api.saveTemplates(current.value.id, templates);
+    ElMessage.success('开放时段已保存');
+    tplVisible.value = false;
+  } catch (err) {
+    ElMessage.error(err.message);
+  }
+}
+
 async function load() {
   loading.value = true;
   try {
-    rows.value = (await api.venues()).items;
+    rows.value = (await api.venues()).items.map((v) => ({
+      ...v,
+      typeLabel: TYPE_LABEL[v.venueType] || v.venueType,
+      openText: `${hm(v.openHour)}—${hm(v.closeHour)}`,
+      statusLabel: v.status === 'ACTIVE' ? '开放' : v.status === 'MAINTENANCE' ? '维护' : '关闭',
+    }));
   } catch (err) {
     ElMessage.error(err.message);
   } finally {
@@ -107,25 +148,33 @@ onMounted(load);
       <el-alert v-if="qr" :title="qr" type="success" :closable="true" style="flex: 1" @close="qr = ''" />
     </div>
 
-    <el-table v-loading="loading" :data="rows" border>
-      <el-table-column prop="code" label="编号" width="100" />
-      <el-table-column prop="name" label="场地" min-width="140" />
-      <el-table-column prop="building" label="楼栋" width="120" />
-      <el-table-column prop="venueType" label="类型" width="100" />
-      <el-table-column prop="capacity" label="容量" width="80" />
-      <el-table-column prop="openHour" label="开放" width="160">
-        <template #default="{ row }">{{ row.openHour }}—{{ row.closeHour }}</template>
-      </el-table-column>
-      <el-table-column prop="status" label="状态" width="100">
+    <el-table v-loading="loading" :data="rows" border style="width: 100%">
+      <el-table-column prop="code" label="编号" width="90" />
+      <el-table-column prop="name" label="场地" min-width="130" />
+      <el-table-column prop="building" label="楼栋" width="110" />
+      <el-table-column prop="typeLabel" label="类型" width="90" />
+      <el-table-column prop="capacity" label="容量" width="70" />
+      <el-table-column prop="openText" label="开放时段" width="130" />
+      <el-table-column label="状态" width="90">
         <template #default="{ row }">
-          <el-tag :type="row.status === 'ACTIVE' ? 'success' : 'info'">{{ row.status === 'ACTIVE' ? '开放' : '关闭' }}</el-tag>
+          <span class="status-pill" :class="{ closed: row.status !== 'ACTIVE' }">{{ row.statusLabel }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="240">
+      <el-table-column label="操作" width="250">
         <template #default="{ row }">
+          <el-button link type="primary" @click="openTemplates(row)">开放时段</el-button>
           <el-button link type="primary" @click="openMaintenance(row)">维护窗口</el-button>
-          <el-button link type="primary" @click="showQr(row)">签到码</el-button>
-          <el-button link type="danger" @click="toggleStatus(row)">{{ row.status === 'ACTIVE' ? '关闭' : '开放' }}</el-button>
+          <el-dropdown trigger="click" style="margin-left: 8px">
+            <el-button link type="primary">更多</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="showQr(row)">显示签到码</el-dropdown-item>
+                <el-dropdown-item divided @click="toggleStatus(row)">
+                  {{ row.status === 'ACTIVE' ? '关闭场地' : '重新开放' }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -156,6 +205,30 @@ onMounted(load);
         <el-button type="primary" @click="create">创建</el-button>
       </template>
     </el-dialog>
+
+    <el-drawer v-model="tplVisible" :title="`${current?.name || ''} · 开放时段`" size="520px">
+      <el-table :data="tplRows" size="small">
+        <el-table-column label="星期" width="80">
+          <template #default="{ row }">{{ row.label }}</template>
+        </el-table-column>
+        <el-table-column label="开放" width="70">
+          <template #default="{ row }">
+            <el-switch v-model="row.enabled" />
+          </template>
+        </el-table-column>
+        <el-table-column label="开始" width="130">
+          <template #default="{ row }">
+            <el-time-picker v-model="row.start" format="HH:mm" value-format="HH:mm" :disabled="!row.enabled" style="width: 100%" />
+          </template>
+        </el-table-column>
+        <el-table-column label="结束" width="130">
+          <template #default="{ row }">
+            <el-time-picker v-model="row.end" format="HH:mm" value-format="HH:mm" :disabled="!row.enabled" style="width: 100%" />
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-button type="primary" style="margin-top: 16px" @click="saveTemplates">保存</el-button>
+    </el-drawer>
 
     <el-drawer v-model="mwVisible" :title="`${current?.name || ''} · 维护窗口`" size="520px">
       <el-form label-width="80px">

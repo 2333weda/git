@@ -42,7 +42,7 @@ function logout() {
       <el-header class="header">
         <div class="header-title">{{ route.meta.title || '' }}</div>
         <div class="header-user">
-          <el-tag size="small" type="info">{{ user?.role === 'COLLEGE_ADMIN' ? '学院管理员' : '场地管理员' }}</el-tag>
+          <span class="role-pill">{{ user?.role === 'COLLEGE_ADMIN' ? '学院管理员' : '场地管理员' }}</span>
           <span class="username">{{ user?.name }}</span>
           <el-button link type="primary" @click="logout">退出</el-button>
         </div>

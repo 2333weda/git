@@ -24,13 +24,16 @@ Page({
     selected: null,
     aiQuery: '',
     aiResult: null,
+    candidates: [],
+    followup: null,
+    parsedText: '',
     loading: false,
   },
 
   async onShow() {
     try {
       await api.login();
-      this.setData({ slots: [], selected: null });
+      this.setData({ slots: [], selected: null, candidates: [], followup: null });
       await this.loadVenues();
     } catch (err) {
       wx.showToast({ title: err.message, icon: 'none' });
@@ -38,7 +41,7 @@ Page({
   },
 
   onDateChange(e) {
-    this.setData({ date: e.detail.value, selected: null, slots: [] });
+    this.setData({ date: e.detail.value, selected: null, slots: [], candidates: [], followup: null });
     this.loadVenues();
   },
 
@@ -70,23 +73,46 @@ Page({
     this.setData({ aiQuery: e.detail.value });
   },
 
-  async askAI() {
+  askAI() {
     if (!this.data.aiQuery.trim()) {
       wx.showToast({ title: '说说你想找什么样的场地', icon: 'none' });
       return;
     }
+    this.runAI({ query: this.data.aiQuery });
+  },
+
+  /** 调用 AI 找位；追问时带上 sessionId 继续 */
+  async runAI(payload) {
     this.setData({ loading: true });
     try {
-      const data = await api.request('/ai/find-slot', {
-        method: 'POST',
-        data: { query: this.data.aiQuery },
-      });
+      const data = await api.request('/ai/find-slot', { method: 'POST', data: payload });
+      const rawOptions = data.options || [];
+      const isDuration = typeof rawOptions[0] === 'number';
+      const followup = data.needs_followup
+        ? {
+            sessionId: data.session_id,
+            question: data.question,
+            kind: isDuration ? 'duration' : 'start',
+            options: rawOptions.map((v) => ({
+              value: v,
+              label: isDuration ? `${v / 60} 小时` : String(v),
+            })),
+          }
+        : null;
+      const parsed = data.parsed || {};
+      const parsedText = parsed.date
+        ? `${parsed.date} ${parsed.start || '全天'}${parsed.end ? '～' + parsed.end : ''} · ${parsed.headcount || '-'} 人`
+        : '';
       this.setData({
         aiResult: data,
-        date: data.parsed.date,
-        selected: data.selected_venue,
-        slots: data.free_slots.map((s) => ({ ...s, end: this.addHour(s.start) })),
+        parsedText,
+        candidates: data.candidates || [],
+        followup,
+        date: data.parsed && data.parsed.date ? data.parsed.date : this.data.date,
       });
+      if (data.candidates && data.candidates.length) {
+        this.selectCandidateAt(0);
+      }
     } catch (err) {
       wx.showToast({ title: err.message, icon: 'none' });
     } finally {
@@ -94,30 +120,56 @@ Page({
     }
   },
 
-  addHour(hhmm) {
+  /** 回答追问：选时长或选开始时间 */
+  answerFollowup(e) {
+    const { value } = e.currentTarget.dataset;
+    const { followup } = this.data;
+    if (!followup) return;
+    const payload =
+      followup.kind === 'duration'
+        ? { sessionId: followup.sessionId, durationMinutes: Number(value) }
+        : { sessionId: followup.sessionId, start: value };
+    this.runAI(payload);
+  },
+
+  selectCandidateAt(index) {
+    const candidate = this.data.candidates[index];
+    if (!candidate) return;
+    this.setData({
+      selected: candidate.venue,
+      slots: candidate.slots.map((s) => ({ ...s, end: s.end || this.addHalfHour(s.start) })),
+    });
+  },
+
+  pickCandidate(e) {
+    this.selectCandidateAt(Number(e.currentTarget.dataset.index));
+  },
+
+  addHalfHour(hhmm) {
     const [h, m] = hhmm.split(':').map(Number);
-    return `${pad((h + 1) % 24)}:${pad(m)}`;
+    const total = h * 60 + m + 30;
+    return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
   },
 
   onSlotTap(e) {
-    const { start, state } = e.currentTarget.dataset;
+    const { start, state, end } = e.currentTarget.dataset;
     if (state !== 'FREE') {
       wx.showToast({ title: state === 'FULL' ? '该时段已被预约' : '该时段场地维护中', icon: 'none' });
       return;
     }
-    this.book(start);
+    this.book(start, end);
   },
 
-  book(start) {
+  book(start, end) {
     const venue = this.data.selected;
     if (!venue || !start) return;
-    const end = this.addHour(start);
+    const endTime = end || this.addHalfHour(start);
     wx.navigateTo({
       url:
         `/pages/booking/index?resourceId=${venue.id}` +
         `&name=${encodeURIComponent(venue.name)}` +
         `&start=${encodeURIComponent(`${this.data.date}T${start}:00+08:00`)}` +
-        `&end=${encodeURIComponent(`${this.data.date}T${end}:00+08:00`)}`,
+        `&end=${encodeURIComponent(`${this.data.date}T${endTime}:00+08:00`)}`,
     });
   },
 });

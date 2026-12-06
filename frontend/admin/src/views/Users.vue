@@ -47,6 +47,35 @@ async function reveal(row) {
   }
 }
 
+// 绑定场地（仅场地管理员）
+const bindVisible = ref(false);
+const bindUser = ref(null);
+const venueOptions = ref([]);
+const checkedResourceIds = ref([]);
+
+async function openBind(row) {
+  if (row.role !== 'MANAGER') return ElMessage.warning('只有场地管理员需要绑定场地');
+  bindUser.value = row;
+  bindVisible.value = true;
+  try {
+    const [venues, bound] = await Promise.all([api.venues(), api.userResources(row.id)]);
+    venueOptions.value = venues.items;
+    checkedResourceIds.value = (bound.items || []).map((v) => v.id);
+  } catch (err) {
+    ElMessage.error(err.message);
+  }
+}
+
+async function saveBind() {
+  try {
+    await api.bindResources(bindUser.value.id, checkedResourceIds.value);
+    ElMessage.success('绑定已保存');
+    bindVisible.value = false;
+  } catch (err) {
+    ElMessage.error(err.message);
+  }
+}
+
 onMounted(load);
 </script>
 
@@ -75,15 +104,28 @@ onMounted(load);
       <el-table-column prop="credit_score" label="信用分" width="90" />
       <el-table-column prop="status" label="状态" width="90">
         <template #default="{ row }">
-          <el-tag :type="row.status === 'ACTIVE' ? 'success' : 'danger'">{{ row.status === 'ACTIVE' ? '正常' : '停用' }}</el-tag>
+          <span class="status-pill" :class="{ closed: row.status !== 'ACTIVE' }">{{ row.status === 'ACTIVE' ? '正常' : '停用' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="180">
+      <el-table-column label="操作" width="250">
         <template #default="{ row }">
+          <el-button link type="primary" :disabled="row.role !== 'MANAGER'" @click="openBind(row)">绑定场地</el-button>
           <el-button link type="primary" @click="reveal(row)">查看手机号</el-button>
           <el-button link type="danger" :disabled="row.status !== 'ACTIVE'" @click="disable(row)">停用</el-button>
         </template>
       </el-table-column>
     </el-table>
+
+    <el-dialog v-model="bindVisible" :title="`${bindUser?.name || ''} · 绑定场地`" width="460px">
+      <el-checkbox-group v-model="checkedResourceIds">
+        <el-checkbox v-for="v in venueOptions" :key="v.id" :value="v.id" style="display: block; margin: 6px 0">
+          {{ v.name }}（{{ v.building }}）
+        </el-checkbox>
+      </el-checkbox-group>
+      <template #footer>
+        <el-button @click="bindVisible = false">取消</el-button>
+        <el-button type="primary" @click="saveBind">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>

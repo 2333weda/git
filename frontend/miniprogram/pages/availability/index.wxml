@@ -15,8 +15,43 @@
       <view class="btn small" bindtap="askAI">AI 找位</view>
     </view>
 
-    <view wx:if="{{aiResult}}" class="muted" style="margin-top: 12rpx;">
-      已解析：{{aiResult.parsed.date}} {{aiResult.parsed.start || '全天'}} · {{aiResult.parsed.headcount || '-'}} 人
+    <view wx:if="{{parsedText}}" class="muted" style="margin-top: 12rpx;">
+      已解析：{{parsedText}}
+      <text wx:if="{{aiResult.source === 'rule'}}" class="tag" style="margin-left: 8rpx;">规则解析</text>
+    </view>
+  </view>
+
+  <!-- 追问：缺时间或时长时不让用户卡住 -->
+  <view wx:if="{{followup}}" class="card followup">
+    <view class="card-title">{{followup.question}}</view>
+    <view class="chips">
+      <view
+        wx:for="{{followup.options}}"
+        wx:key="*this"
+        class="chip"
+        data-value="{{item.value}}"
+        bindtap="answerFollowup"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- AI 推荐的 3 个候选，各带一句理由 -->
+  <view wx:if="{{candidates.length}}" class="card">
+    <view class="card-title">AI 推荐（{{candidates.length}}）</view>
+    <view
+      wx:for="{{candidates}}"
+      wx:key="index"
+      class="candidate {{selected && selected.id === item.venue.id ? 'active' : ''}}"
+      data-index="{{index}}"
+      bindtap="pickCandidate"
+    >
+      <view class="row">
+        <view>{{item.venue.name}}</view>
+        <view class="tag free">{{item.free_count}} 个空档</view>
+      </view>
+      <view class="muted">{{item.reason}}</view>
     </view>
   </view>
 
@@ -25,7 +60,7 @@
     <view wx:for="{{venues}}" wx:key="id" class="venue-row {{selected && selected.id === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="pickVenue">
       <view>
         <view>{{item.name}}</view>
-        <view class="muted">{{item.building}} · 可容纳 {{item.capacity }} 人</view>
+        <view class="muted">{{item.building}} · 可容纳 {{item.capacity}} 人</view>
       </view>
       <view class="tag free">空档 {{item.free_count}}</view>
     </view>
@@ -40,6 +75,7 @@
         wx:key="start"
         class="slot {{item.state === 'FREE' ? 'ok' : item.state === 'FULL' ? 'bad' : 'maint'}}"
         data-start="{{item.start}}"
+        data-end="{{item.end}}"
         data-state="{{item.state}}"
         bindtap="onSlotTap"
       >

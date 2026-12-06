@@ -71,6 +71,8 @@ export const api = {
   addMaintenance: (id, body) => request(`/admin/venues/${id}/maintenance-windows`, { method: 'POST', body }),
   removeMaintenance: (mwId) => request(`/admin/maintenance-windows/${mwId}`, { method: 'DELETE' }),
   qrToken: (id) => request(`/admin/venues/${id}/qr-token`, { method: 'POST' }),
+  templates: (id) => request(`/admin/venues/${id}/open-templates`),
+  saveTemplates: (id, templates) => request(`/admin/venues/${id}/open-templates`, { method: 'PUT', body: { templates } }),
 
   approvals: (status = 'PENDING') => request('/admin/approvals', { query: { status } }),
   approve: (id, note) => request(`/admin/approvals/${id}/approve`, { method: 'POST', body: { note } }),
@@ -80,6 +82,9 @@ export const api = {
   setRole: (id, role) => request(`/admin/users/${id}/role`, { method: 'POST', body: { role } }),
   disableUser: (id) => request(`/admin/users/${id}/disable`, { method: 'POST' }),
   revealPhone: (id) => request(`/admin/users/${id}/reveal-phone`, { method: 'POST' }),
+  userResources: (id) => request(`/admin/users/${id}/resources`),
+  bindResources: (id, resourceIds) =>
+    request(`/admin/users/${id}/resources`, { method: 'POST', body: { resource_ids: resourceIds } }),
 
   noShows: (query) => request('/admin/no-shows', { query }),
   utilization: (query) => request('/admin/utilization', { query }),
