@@ -63,3 +63,6 @@ coverage/
 
 ## 本地 MySQL 测试实例
 .mysql/
+
+## 运行时产物（导出文件等）
+var/

@@ -9,6 +9,8 @@ const venueRoutes = require('./modules/venue/routes');
 const availabilityRoutes = require('./modules/availability/routes');
 const creditRoutes = require('./modules/credit/routes');
 const appealRoutes = require('./modules/appeal/routes');
+const approvalRoutes = require('./modules/approval/routes');
+const aiRoutes = require('./modules/ai/routes');
 const adminRoutes = require('./modules/admin/routes');
 
 function createApp() {
@@ -29,6 +31,8 @@ function createApp() {
   app.use('/api/v1/admin', adminRoutes);
   app.use('/api/v1', creditRoutes); // /me/credit
   app.use('/api/v1', appealRoutes); // /me/appeals、/bookings/:id/appeals
+  app.use('/api/v1', approvalRoutes); // /approval-requests
+  app.use('/api/v1', aiRoutes); // /ai/find-slot、/me/ai-sessions
   app.use('/api/v1', userRoutes); // /me
 
   app.use(notFoundHandler);

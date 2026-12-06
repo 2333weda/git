@@ -54,10 +54,14 @@ function toApiTime(date) {
   );
 }
 
+/** 返回 'YYYY-MM-DD'（Asia/Shanghai 自然日），作为 localDateKey 的别名供统计使用 */
+const toDateKey = localDateKey;
+
 module.exports = {
   TZ,
   MINUTE,
   localDateKey,
+  toDateKey,
   isSameLocalDay,
   minutesBetween,
   isAligned,
