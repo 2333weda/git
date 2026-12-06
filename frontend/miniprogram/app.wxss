@@ -6,6 +6,9 @@ page {
   font-size: 28rpx;
 }
 
+/* 统一盒模型：避免 width:100% + padding 时右侧溢出贴边 */
+view, text, input, textarea, picker, button, scroll-view { box-sizing: border-box; }
+
 .container { padding: 24rpx 24rpx 40rpx; }
 
 .card {

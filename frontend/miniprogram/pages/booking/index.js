@@ -1,4 +1,5 @@
 const api = require('../../utils/api');
+const { fmtRange } = require('../../utils/format');
 
 Page({
   data: {
@@ -6,17 +7,21 @@ Page({
     name: '',
     start: '',
     end: '',
+    timeText: '',
     headcount: 1,
     remark: '',
     loading: false,
   },
 
   onLoad(options) {
+    const start = decodeURIComponent(options.start || '');
+    const end = decodeURIComponent(options.end || '');
     this.setData({
       resourceId: Number(options.resourceId || 0),
       name: decodeURIComponent(options.name || ''),
-      start: decodeURIComponent(options.start || ''),
-      end: decodeURIComponent(options.end || ''),
+      start,
+      end,
+      timeText: fmtRange(start, end),
     });
   },
 

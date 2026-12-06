@@ -30,6 +30,7 @@ Page({
   async onShow() {
     try {
       await api.login();
+      this.setData({ slots: [], selected: null });
       await this.loadVenues();
     } catch (err) {
       wx.showToast({ title: err.message, icon: 'none' });

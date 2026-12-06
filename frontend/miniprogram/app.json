@@ -18,9 +18,24 @@
     "selectedColor": "#0f766e",
     "backgroundColor": "#ffffff",
     "list": [
-      { "pagePath": "pages/availability/index", "text": "找场地" },
-      { "pagePath": "pages/bookings/index", "text": "我的预约" },
-      { "pagePath": "pages/credit/index", "text": "信用分" }
+      {
+        "pagePath": "pages/availability/index",
+        "text": "找场地",
+        "iconPath": "assets/icons/tab-search-gray.png",
+        "selectedIconPath": "assets/icons/tab-search-teal.png"
+      },
+      {
+        "pagePath": "pages/bookings/index",
+        "text": "我的预约",
+        "iconPath": "assets/icons/tab-bookings-gray.png",
+        "selectedIconPath": "assets/icons/tab-bookings-teal.png"
+      },
+      {
+        "pagePath": "pages/credit/index",
+        "text": "信用分",
+        "iconPath": "assets/icons/tab-credit-gray.png",
+        "selectedIconPath": "assets/icons/tab-credit-teal.png"
+      }
     ]
   },
   "style": "v2",

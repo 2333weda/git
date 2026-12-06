@@ -1,2 +1,2 @@
 .scan { margin-top: 24rpx; }
-.code-input { background: #f1f5f9; border-radius: 14rpx; padding: 16rpx 20rpx; margin-top: 12rpx; }
+.code-input { width: 100%; background: #f1f5f9; border-radius: 14rpx; padding: 16rpx 20rpx; margin-top: 12rpx; box-sizing: border-box; }

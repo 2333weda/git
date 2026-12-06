@@ -1,7 +1,7 @@
 <view class="container">
   <view class="card">
     <view class="card-title">{{name}}</view>
-    <view class="muted">{{start}} ~ {{end}}</view>
+    <view class="muted">{{timeText}}</view>
 
     <view class="field">
       <text>同行人数</text>

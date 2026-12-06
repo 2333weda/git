@@ -1,4 +1,5 @@
 const api = require('../../utils/api');
+const { fmtRange } = require('../../utils/format');
 
 const STATUS_TEXT = {
   PENDING: '待签到',
@@ -35,7 +36,11 @@ Page({
     try {
       const data = await api.request('/bookings', { data: { status: this.data.filter } });
       this.setData({
-        items: data.items.map((b) => ({ ...b, status_text: STATUS_TEXT[b.status] || b.status })),
+        items: data.items.map((b) => ({
+          ...b,
+          status_text: STATUS_TEXT[b.status] || b.status,
+          time_text: fmtRange(b.start_at, b.end_at),
+        })),
       });
     } catch (err) {
       wx.showToast({ title: err.message, icon: 'none' });

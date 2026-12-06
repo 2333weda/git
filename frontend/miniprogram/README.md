@@ -38,6 +38,24 @@
 - AI 找位：一句话描述 → 解析出日期/时段/人数/场地类型 → 直接给出可约时段，点击即可下单
 - 签到：扫场地二维码或手输签到码；窗口为开始前 15 分钟至开始后 15 分钟
 - 错误提示直接展示后端 `error.message`（如「与前后预约需间隔 20 分钟」），不做二次翻译
+- 时间统一用 `utils/format.js` 格式化为「MM-DD HH:mm ~ HH:mm」，不直接展示 ISO 字符串
+- 全局 `box-sizing: border-box`：输入框、卡片宽度不再因 padding 溢出
+
+## 自动化验证
+
+`backend/scripts/wx-e2e.js` 通过 `miniprogram-automator` 驱动真实开发者工具，依次打开 6 个页面、执行 AI 找位、截图到 `backend/var/screenshots/`。
+
+前置条件：
+
+1. 后端在 `127.0.0.1:3000` 运行
+2. 开发者工具已打开本项目（`project.config.json` 中的 AppID 需为有权限的账号）
+3. 已执行 `cli auto --project <项目路径> --auto-port 9420`
+
+运行：
+
+```bash
+cd backend && node scripts/wx-e2e.js
+```
 
 ## 已知限制（课程范围内）
 

@@ -12,7 +12,7 @@
       <view class="card-title">{{item.resource.name}}</view>
       <view class="tag">{{item.status_text}}</view>
     </view>
-    <view class="muted">{{item.start_at}} ~ {{item.end_at}}</view>
+    <view class="muted">{{item.time_text}}</view>
     <view class="muted">预约号 {{item.booking_no}}</view>
 
     <view class="actions">
