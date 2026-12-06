@@ -11,6 +11,9 @@ async function resetTestData() {
   await pool.query('DELETE FROM credit_records');
   await pool.query('DELETE FROM suspensions');
   await pool.query('DELETE FROM notifications');
+  await pool.query('DELETE FROM approval_requests');
+  await pool.query('DELETE FROM export_jobs');
+  await pool.query('DELETE FROM ai_find_sessions');
   await pool.query('UPDATE users SET credit_score = 100 WHERE id IN (1,2)');
 }
 
