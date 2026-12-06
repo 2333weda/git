@@ -8,7 +8,7 @@
     </view>
 
     <view class="ai-box">
-      <input class="ai-input" placeholder="如：明天下午三点两人" value="{{aiQuery}}" bindinput="onAiInput" confirm-type="search" bindconfirm="askAI" />
+      <input class="ai-input" placeholder="例如：明天下午三点两人研讨室" value="{{aiQuery}}" bindinput="onAiInput" confirm-type="search" bindconfirm="askAI" />
     </view>
     <view class="ai-actions">
       <text class="muted">用一句话描述想找的场地</text>
