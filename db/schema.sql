@@ -268,7 +268,8 @@ CREATE TABLE approval_requests (
   CONSTRAINT fk_approval_reviewer FOREIGN KEY (reviewer_id) REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT fk_approval_resource FOREIGN KEY (resource_id) REFERENCES resources (id) ON DELETE SET NULL,
   CONSTRAINT fk_approval_booking FOREIGN KEY (booking_id) REFERENCES bookings (id) ON DELETE SET NULL,
-  CONSTRAINT chk_approval_self CHECK (reviewer_id IS NULL OR reviewer_id <> applicant_id),
+  -- 注：MySQL 8 不允许在同时被外键引用的列上建 CHECK，
+  -- 因此"不得自审"（reviewer_id <> applicant_id）由服务层校验，见接口契约 M-02。
   CONSTRAINT chk_approval_range CHECK (end_at > start_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='特殊预约审批';
 
