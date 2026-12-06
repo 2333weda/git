@@ -1,32 +1,62 @@
 # 后端工程（backend）
 
-提供小程序与管理端共用的 API。技术选型二选一（Node.js Express/Koa 或 Java Spring Boot），确定后更新本文件。
+Node.js 20+ / Express 4 / mysql2。按 [概要设计](../docs/design/概要设计.md) 的模块划分搭建，接口契约见 [docs/api/接口契约.md](../docs/api/接口契约.md)。
 
-## 规划结构
+## 快速开始
+
+```bash
+cd backend
+cp .env.example .env          # 填 DB 连接信息
+pnpm install                  # 或 npm install
+pnpm dev                      # http://localhost:3000
+pnpm test                     # 规则引擎 + 接口冒烟测试
+```
+
+验证：
+
+```bash
+curl http://localhost:3000/healthz   # {"data":{"status":"ok",...}}
+curl http://localhost:3000/readyz    # 数据库可用时 200，否则 503
+```
+
+## 目录结构
 
 ```
 backend/
 ├─ src/
-│  ├─ routes/         路由：只做参数校验与协议转换
-│  ├─ services/       业务规则：约束校验、状态机、事务边界
-│  ├─ models/         实体与数据访问
-│  ├─ middlewares/    登录态解析、角色与数据范围注入、脱敏序列化
-│  └─ jobs/           定时任务：超时未签到释放（每分钟）
-└─ README.md
+│  ├─ server.js            启动入口、优雅退出
+│  ├─ app.js               中间件装配与路由挂载
+│  ├─ config/              环境变量、错误码表、规则参数默认值
+│  ├─ middlewares/         request-id / auth / scope / validate / error
+│  ├─ lib/                 logger、jwt、时间工具、AppError
+│  ├─ rules/               C-01~C-10 校验器（纯函数，可单测）
+│  ├─ db/pool.js           mysql2 连接池（懒加载，未配库也能启动）
+│  ├─ modules/             auth、user、health（booking 等后续补）
+│  └─ jobs/                定时任务骨架（超时释放）
+└─ test/                   node:test 用例
 ```
 
-## 必须守住的三条
+## 已实现
 
-1. **校验顺序固定**：登录态与角色 → C-09 停权 → C-01 窗口 → C-03 粒度 → C-02 时长 → C-04 时间合法 → C-10 维护窗口 → C-05 重叠 → C-06 间隔 → C-07 并发写入，第一个不满足即返回。
-2. **数据范围在服务端派生**：查询条件由登录态注入，列表接口不接受前端传入的 `user_id` / `resource_id`，越界返回 403。
-3. **脱敏在序列化层统一实现**：手机号 `138****5678`，姓名 `张*`，`openid` 一律不返回。
+| 能力 | 说明 |
+| --- | --- |
+| 健康检查 | `GET /healthz`、`GET /readyz`（含数据库连通性） |
+| 统一错误结构 | `{ error: { code, message, details }, request_id }`，错误码与接口契约 1.3 节一致 |
+| 请求追踪 | 每个响应带 `X-Request-Id` |
+| 认证 | JWT 签发与校验中间件；`POST /api/v1/auth/dev/token` 仅开发环境可用 |
+| 数据范围 | 按角色注入 `SELF` / `RESOURCE` / `COLLEGE` |
+| 规则引擎 | C-01、C-02、C-03、C-04、C-05、C-06、C-09、C-10 已实现，C-07 由数据库唯一索引兜底，C-08 在定时任务中 |
 
-## 接口约定
+## 待实现
 
-- 路径前缀 `/api/v1/`，学生端与管理端分离（`/api/v1/...` 与 `/api/v1/admin/...`）
-- 错误响应统一给出 `code` + `message`，`code` 取值见需求说明书表 3-2
-- 时段一律用 `[start_at, end_at)` 左闭右开区间，时间为 Asia/Shanghai
+- 微信登录与学号绑定（`auth`）、管理端密码登录
+- `venue` / `booking` / `checkin` / `appeal` / `credit` / `approval` / `stats` / `log` 模块
+- 超时释放任务接入 repository
+- 与 `db/schema.sql` 对应的 DAO 层
 
-## 状态
+## 约定
 
-⬜ 尚未初始化，接口契约随概设落地。
+1. 校验顺序固定：登录态与角色 → C-09 → C-01 → C-03 → C-02 → C-04 → C-10 → C-05 → C-06 → C-07。
+2. 数据范围由中间件注入，路由层不得自行拼接 `user_id` / `resource_id` 条件。
+3. 新增错误码先改 `src/config/errors.js` 与接口契约 1.3 节，再写代码。
+4. 提交前跑 `pnpm test`。

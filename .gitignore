@@ -57,3 +57,6 @@ coverage/
 
 ## 本地工具（GitHub CLI 便携版、gh 配置）
 .tools/
+
+## pnpm 本地仓库
+.pnpm-store/
