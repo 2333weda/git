@@ -1,39 +1,38 @@
 # 管理端（frontend/admin）
 
-Vue 3 + Vite + Element Plus，服务场地管理员与学院管理员。对应需求说明书 4.2 节 M-01 ~ M-06。
+Vue 3 + Vite + Element Plus，对应需求说明书 4.2 节 M-01 ~ M-06。
 
-## 规划结构
+## 启动
 
-```
-admin/
-├─ src/
-│  ├─ views/          m01-venues ... m06-logs（与模块编号对应）
-│  ├─ components/     表格、详情抽屉、图表等复用组件
-│  ├─ api/            接口封装，按模块拆分
-│  ├─ router/         路由与角色守卫（守卫只做体验，权限在服务端）
-│  ├─ stores/         Pinia 状态
-│  └─ styles/         主题变量
-└─ README.md
+```bash
+cd frontend/admin
+pnpm install        # 首次；若提示 ignored build scripts，执行 pnpm approve-builds 选 esbuild
+pnpm dev            # http://localhost:5173
 ```
 
-## 页面与模块对应
+开发服务器已配置代理：`/api` → `http://127.0.0.1:3000`，需先启动后端。
 
-| 路由 | 模块 | 权限范围 |
+## 测试账号
+
+| 账号 | 密码 | 角色 | 能看到的范围 |
+| --- | --- | --- | --- |
+| `M0001` | `zhiyue123` | 场地管理员 | 仅绑定场地（种子数据绑定「研讨室 A」） |
+| `C0001` | `zhiyue123` | 学院管理员 | 全院 |
+
+## 页面与模块
+
+| 路由 | 模块 | 主要能力 |
 | --- | --- | --- |
-| `/venues` | M-01 场地与时段 | `RESOURCE` 读写 / `COLLEGE` 读写 |
-| `/approvals` | M-02 预约审批 | `RESOURCE` 写，且不得自审 |
-| `/users` | M-03 用户与角色 | 仅 `COLLEGE` 可写 |
-| `/failures` | M-04 爽约名单 | `RESOURCE` / `COLLEGE` 读，导出脱敏限次 |
-| `/utilization` | M-05 利用率统计 | `RESOURCE` / `COLLEGE` 读 |
-| `/logs` | M-06 操作日志 | 只读，导出写二次审计 |
+| `/venues` | M-01 场地与时段 | 场地列表、新建场地、开关场地、维护窗口增删、签到码轮换 |
+| `/approvals` | M-02 预约审批 | 待审列表、通过/驳回（不得自审） |
+| `/users` | M-03 用户与角色 | 搜索、改角色、停用、查看手机号（写审计）、解除停权 |
+| `/failures` | M-04 爽约名单 | 时间范围筛选、姓名/手机号脱敏、导出 CSV |
+| `/utilization` | M-05 利用率统计 | 按日/场地统计、进度条展示、导出 CSV |
+| `/logs` | M-06 操作日志 | 按动作筛选、分页、只读 |
 
-## 约定
+## 实现说明
 
-- 后台以"列表 → 详情抽屉"为主，不做三层以上跳转
-- 前端只做展示与预校验；越权判断、数据范围过滤一律在服务端
-- 前端按错误码分支处理，不解析提示文案
-- `npm run dev` 默认 `http://localhost:5173`，接口代理指向后端 `http://localhost:3000`
-
-## 状态
-
-⬜ 尚未初始化。
+- 登录态存 `localStorage`（`zy_token` / `zy_user`），401 自动跳回登录页
+- 所有请求经 `src/api.js` 统一封装，错误按后端 `error.code` 提示
+- 数据范围由后端注入：场地管理员只能看到绑定场地，前端不做权限假设
+- 构建产物 `dist/` 已在 `.gitignore` 中排除
