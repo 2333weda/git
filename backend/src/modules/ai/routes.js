@@ -6,10 +6,19 @@ const service = require('./service');
 
 const router = express.Router();
 
-/** AI 找位：自然语言 → 场地与可用时段 */
-router.post('/ai/find-slot', authRequired, validate(z.object({ query: z.string().min(1).max(200) })), async (req, res, next) => {
+const findSchema = z
+  .object({
+    query: z.string().min(1).max(200).optional(),
+    sessionId: z.number().int().positive().optional(),
+    start: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+    durationMinutes: z.number().int().min(30).max(480).optional(),
+  })
+  .refine((d) => d.query || d.sessionId, { message: 'query 或 sessionId 至少提供一个' });
+
+/** AI 找位：LLM 抽槽位 → 缺信息追问 → SQL 查可用 → 3 个候选带理由 */
+router.post('/ai/find-slot', authRequired, validate(findSchema), async (req, res, next) => {
   try {
-    const data = await service.findSlot(req.user.id, req.validated.query);
+    const data = await service.findSlot(req.user.id, req.validated);
     res.json({ data, request_id: req.id });
   } catch (err) {
     next(err);

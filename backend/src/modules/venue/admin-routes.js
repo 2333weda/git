@@ -129,6 +129,22 @@ router.patch(
   },
 );
 
+/** 周模板查询 */
+router.get('/:id/open-templates', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    await assertVenueScope(req.user, id);
+    const [rows] = await getPool().query(
+      `SELECT weekday, TIME_FORMAT(start_time, '%H:%i') AS start, TIME_FORMAT(end_time, '%H:%i') AS end
+         FROM resource_open_templates WHERE resource_id = ? ORDER BY weekday, start_time`,
+      [id],
+    );
+    res.json({ data: { items: rows }, request_id: req.id });
+  } catch (err) {
+    next(err);
+  }
+});
+
 /** 覆盖式更新周模板 */
 router.put(
   '/:id/open-templates',

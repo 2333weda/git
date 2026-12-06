@@ -45,8 +45,9 @@ async function main() {
   console.log('[connect] ok');
 
   // 1. 找场地首页
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let page = await mp.reLaunch('/pages/availability/index');
-  await page.waitFor(2500);
+  await sleep(3500);
   let data = await page.data();
   console.log('[S-01] venues =', data.venues.length, '| slots before select =', data.slots.length, '| loading =', data.loading);
   await shot(mp, '01-availability');
@@ -56,9 +57,10 @@ async function main() {
   if (input) await input.input('明天下午三点两人研讨室');
   const aiBtn = await page.$('.ai-actions .btn');
   if (aiBtn) await aiBtn.tap();
-  await page.waitFor(2000);
+  await sleep(3500);
   data = await page.data();
   console.log('[S-01 AI] parsed =', JSON.stringify(data.aiResult && data.aiResult.parsed));
+  console.log('[S-01 AI] candidates =', (data.candidates || []).length, '| followup =', !!(data.followup));
   await shot(mp, '02-ai-result');
 
   // 3. 下单页
@@ -67,7 +69,7 @@ async function main() {
       `&start=${encodeURIComponent(`${localDate(1)}T15:00:00+08:00`)}` +
       `&end=${encodeURIComponent(`${localDate(1)}T16:00:00+08:00`)}`,
   );
-  await page.waitFor(1500);
+  await sleep(1500);
   data = await page.data();
   console.log('[S-02] booking page =', data.name, data.start);
   await shot(mp, '03-booking');
@@ -90,14 +92,14 @@ async function main() {
 
   // 5. 我的预约
   page = await mp.switchTab('/pages/bookings/index');
-  await page.waitFor(2000);
+  await sleep(2000);
   data = await page.data();
   console.log('[S-04] items =', data.items.length, data.items[0] && data.items[0].status_text);
   await shot(mp, '04-bookings');
 
   // 6. 信用分
   page = await mp.switchTab('/pages/credit/index');
-  await page.waitFor(2000);
+  await sleep(2000);
   data = await page.data();
   console.log('[S-06] credit =', data.credit && data.credit.credit_score, 'records =', data.records.length);
   await shot(mp, '05-credit');
@@ -106,13 +108,13 @@ async function main() {
   const bookingId = created.data && created.data.id;
   if (bookingId) {
     page = await mp.navigateTo(`/pages/checkin/index?id=${bookingId}`);
-    await page.waitFor(1500);
+    await sleep(1500);
     await shot(mp, '06-checkin');
   }
 
   // 8. 申诉页
   page = await mp.navigateTo('/pages/appeal/index?id=999');
-  await page.waitFor(1200);
+  await sleep(1200);
   await shot(mp, '07-appeal');
 
   await mp.disconnect();

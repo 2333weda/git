@@ -97,6 +97,65 @@ router.patch(
   },
 );
 
+/** 查看某账号绑定的场地 */
+router.get('/:id/resources', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const [rows] = await getPool().query(
+      `SELECT r.id, r.name, r.building FROM resource_managers rm
+         JOIN resources r ON r.id = rm.resource_id WHERE rm.user_id = ?`,
+      [id],
+    );
+    res.json({ data: { items: rows }, request_id: req.id });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** 覆盖式绑定场地（仅场地管理员有意义） */
+router.post(
+  '/:id/resources',
+  validate(z.object({ resource_ids: z.array(z.number().int().positive()).max(100) })),
+  async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      const [[user]] = await getPool().query('SELECT role FROM users WHERE id = ?', [id]);
+      if (!user) throw AppError.notFound('用户');
+      if (user.role !== 'MANAGER') throw AppError.validation([{ path: 'role', message: '只有场地管理员需要绑定场地' }]);
+
+      const conn = await getPool().getConnection();
+      try {
+        await conn.beginTransaction();
+        await conn.query('DELETE FROM resource_managers WHERE user_id = ?', [id]);
+        if (req.validated.resource_ids.length) {
+          await conn.query('INSERT INTO resource_managers (resource_id, user_id) VALUES ?', [
+            req.validated.resource_ids.map((rid) => [rid, id]),
+          ]);
+        }
+        await conn.commit();
+      } catch (err) {
+        await conn.rollback();
+        throw err;
+      } finally {
+        conn.release();
+      }
+
+      await bookingRepo.addOperationLog(getPool(), {
+        actorId: req.user.id,
+        actorRole: req.user.role,
+        actorName: req.user.name,
+        actionType: 'RESOURCE_BIND',
+        targetType: 'USER',
+        targetId: id,
+        after: { resource_ids: req.validated.resource_ids },
+      });
+      res.json({ data: { id, resource_ids: req.validated.resource_ids }, request_id: req.id });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 /** 授予角色 */
 router.post(
   '/:id/role',
