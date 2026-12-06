@@ -30,6 +30,7 @@ CREATE TABLE users (
   nickname        VARCHAR(64)     NULL,
   avatar_url      VARCHAR(255)    NULL,
   phone           VARCHAR(20)     NULL COMMENT '手机号，接口按角色脱敏',
+  password_hash   VARCHAR(100)    NULL COMMENT 'bcrypt 哈希；学生账号为空，走微信登录',
   role            ENUM('STUDENT','MANAGER','COLLEGE_ADMIN') NOT NULL DEFAULT 'STUDENT',
   status          ENUM('ACTIVE','DISABLED') NOT NULL DEFAULT 'ACTIVE',
   credit_score    INT             NOT NULL DEFAULT 100 COMMENT '信用分，初始 100，爽约 -10',

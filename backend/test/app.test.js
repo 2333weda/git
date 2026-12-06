@@ -2,11 +2,19 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { createApp } = require('../src/app');
+const { ping } = require('../src/db/pool');
 
 let server;
 let base;
+let dbUp = false;
 
 before(async () => {
+  try {
+    await ping();
+    dbUp = true;
+  } catch {
+    dbUp = false;
+  }
   server = createApp().listen(0);
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
@@ -37,7 +45,8 @@ test('未带 token 访问 /api/v1/me 返回 401', async () => {
   assert.equal(body.error.code, 'UNAUTHENTICATED');
 });
 
-test('开发 token 可换取 /me，且注入数据范围', async () => {
+test('开发 token 可换取 /me，且注入数据范围', async (t) => {
+  if (!dbUp) return t.skip('数据库不可用');
   const tokenRes = await fetch(`${base}/api/v1/auth/dev/token`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

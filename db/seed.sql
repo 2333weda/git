@@ -9,12 +9,13 @@ SET time_zone = '+08:00';
 USE zhiyue;
 
 -- 账号（ID 固定，便于测试用例引用；姓名用占位写法，不含真实个人信息）
-INSERT INTO users (id, openid, student_no, name, nickname, phone, role, credit_score) VALUES
-  (1, 'openid-student-01', 'S0001', '学生甲', '甲同学', '13800001111', 'STUDENT', 100),
-  (2, 'openid-student-02', 'S0002', '学生乙', '乙同学', '13800002222', 'STUDENT', 100),
-  (3, NULL,                'M0001', '场地管理员甲', '管理员甲', '13900001111', 'MANAGER', 100),
-  (4, NULL,                'C0001', '学院管理员甲', '学院管理员', '13900002222', 'COLLEGE_ADMIN', 100)
-ON DUPLICATE KEY UPDATE name = VALUES(name);
+-- 管理员初始密码统一为 zhiyue123（bcrypt 哈希），学生走微信登录无密码
+INSERT INTO users (id, openid, student_no, name, nickname, phone, password_hash, role, credit_score) VALUES
+  (1, 'openid-student-01', 'S0001', '学生甲', '甲同学', '13800001111', NULL, 'STUDENT', 100),
+  (2, 'openid-student-02', 'S0002', '学生乙', '乙同学', '13800002222', NULL, 'STUDENT', 100),
+  (3, NULL,                'M0001', '场地管理员甲', '管理员甲', '13900001111', '$2b$10$YBLeTjxSB0uO0ap0VG8Gx.bMaoKJrVfmnMZd7ORNI4TXP7NCFzSQ.', 'MANAGER', 100),
+  (4, NULL,                'C0001', '学院管理员甲', '学院管理员', '13900002222', '$2b$10$YBLeTjxSB0uO0ap0VG8Gx.bMaoKJrVfmnMZd7ORNI4TXP7NCFzSQ.', 'COLLEGE_ADMIN', 100)
+ON DUPLICATE KEY UPDATE name = VALUES(name), password_hash = VALUES(password_hash);
 
 -- 场地 A：08:00—22:00，边界用例主场
 INSERT INTO resources (id, code, name, building, venue_type, capacity, equipment, open_hour, close_hour) VALUES
