@@ -9,6 +9,9 @@
 
     <view class="ai-box">
       <input class="ai-input" placeholder="如：明天下午三点两人" value="{{aiQuery}}" bindinput="onAiInput" confirm-type="search" bindconfirm="askAI" />
+    </view>
+    <view class="ai-actions">
+      <text class="muted">用一句话描述想找的场地</text>
       <view class="btn small" bindtap="askAI">AI 找位</view>
     </view>
 

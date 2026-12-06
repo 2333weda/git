@@ -1,12 +1,17 @@
-.ai-box { display: flex; gap: 12rpx; margin-top: 16rpx; }
+.ai-box { margin-top: 16rpx; }
 .ai-input {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   background: #f1f5f9;
   border-radius: 14rpx;
-  padding: 16rpx 20rpx;
+  padding: 18rpx 22rpx;
   font-size: 26rpx;
   box-sizing: border-box;
+}
+.ai-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
 }
 
 .venue-row {

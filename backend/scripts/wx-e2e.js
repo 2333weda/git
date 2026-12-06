@@ -54,7 +54,7 @@ async function main() {
   // 2. AI 找位
   const input = await page.$('.ai-input');
   if (input) await input.input('明天下午三点两人研讨室');
-  const aiBtn = await page.$('.ai-box .btn');
+  const aiBtn = await page.$('.ai-actions .btn');
   if (aiBtn) await aiBtn.tap();
   await page.waitFor(2000);
   data = await page.data();
