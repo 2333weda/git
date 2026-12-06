@@ -4,6 +4,7 @@ const { errorHandler, notFoundHandler } = require('./middlewares/error');
 const healthRoutes = require('./modules/health/routes');
 const authRoutes = require('./modules/auth/routes');
 const userRoutes = require('./modules/user/routes');
+const bookingRoutes = require('./modules/booking/routes');
 
 function createApp() {
   const app = express();
@@ -17,6 +18,7 @@ function createApp() {
 
   // 业务路由
   app.use('/api/v1/auth', authRoutes);
+  app.use('/api/v1/bookings', bookingRoutes);
   app.use('/api/v1', userRoutes);
 
   app.use(notFoundHandler);

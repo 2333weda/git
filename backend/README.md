@@ -46,13 +46,15 @@ backend/
 | 认证 | JWT 签发与校验中间件；`POST /api/v1/auth/dev/token` 仅开发环境可用 |
 | 数据范围 | 按角色注入 `SELF` / `RESOURCE` / `COLLEGE` |
 | 规则引擎 | C-01、C-02、C-03、C-04、C-05、C-06、C-09、C-10 已实现，C-07 由数据库唯一索引兜底，C-08 在定时任务中 |
+| 预约模块 | 下单（校验链 + 事务写 `bookings` + `booking_slots`）、我的预约、详情、取消、提前结束 |
+| 超时释放任务 | `src/jobs/release-no-show.js`：置 `NO_SHOW`、释放时隙、扣分、爽约计数达阈值写停权、记日志与通知，幂等 |
+| 数据库接入 | `mysql2` 连接池 + 事务封装，已在 MySQL 8.0.28 上跑通建表、种子与 7 条集成用例 |
 
 ## 待实现
 
 - 微信登录与学号绑定（`auth`）、管理端密码登录
-- `venue` / `booking` / `checkin` / `appeal` / `credit` / `approval` / `stats` / `log` 模块
-- 超时释放任务接入 repository
-- 与 `db/schema.sql` 对应的 DAO 层
+- `checkin` / `appeal` / `credit` / `approval` / `stats` / `log` / `venue` 模块
+- 管理端接口与前端
 
 ## 约定
 
