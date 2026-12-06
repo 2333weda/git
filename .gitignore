@@ -60,3 +60,6 @@ coverage/
 
 ## pnpm 本地仓库
 .pnpm-store/
+
+## 本地 MySQL 测试实例
+.mysql/
