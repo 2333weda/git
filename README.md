@@ -31,7 +31,7 @@
 | 原型设计 | 小程序 6 页 + 后台 6 模块低保真稿 | ✅ 已完成 |
 | 工程设计 | 仓库、目录结构、分支与提交规范 | ✅ 本次完成 |
 | 概要 / 详细设计 | 模块设计、接口契约、表结构 | ✅ v0.1 已完成 |
-| 编码实现 | 小程序、后台、API、数据库 | ⬜ 待开始 |
+| 编码实现 | 小程序、后台、API、数据库 | 🟡 进行中（后端脚手架已就绪） |
 | 部署交付 | 云端环境、HTTPS、探活与备份 | ⬜ 待开始 |
 
 ## 3. 角色与权限
@@ -194,23 +194,26 @@ chore(deploy): 添加 Nginx 反向代理配置示例
 
 ## 10. 本地开发
 
-> 依赖尚未落地，以下命令在对应目录初始化项目后生效。
+> 后端脚手架已可运行；管理端与小程序待建。
 
 ```bash
-# 管理端
-cd frontend/admin && npm install && npm run dev        # 默认 http://localhost:5173
-
-# 小程序
-# 微信开发者工具导入 frontend/miniprogram，填入测试号或自己的 AppID
-
-# 后端
-cd backend && npm install && npm run dev               # 默认 http://localhost:3000
+# 后端（已就绪）
+cd backend && cp .env.example .env && pnpm install && pnpm dev   # http://localhost:3000
+curl http://localhost:3000/healthz                                # {"data":{"status":"ok",...}}
+pnpm test                                                         # 规则引擎 + 接口冒烟（18 条）
 
 # 数据库
-mysql -u root -p < db/schema.sql                       # schema 随功能分支产出
+mysql -u root -p < db/schema.sql     # 建库建表 + 规则参数
+mysql -u root -p < db/seed.sql       # 验收固定数据（仅开发/验收环境）
+
+# 管理端（待建）
+cd frontend/admin && npm install && npm run dev                   # 默认 http://localhost:5173
+
+# 小程序（待建）
+# 微信开发者工具导入 frontend/miniprogram，填入测试号或自己的 AppID
 ```
 
-环境变量统一走 `.env`（模板见 `deploy/.env.example`），不入库；示例只写占位，不写真实密钥。
+环境变量统一走 `.env`（模板见 `backend/.env.example`），不入库；示例只写占位，不写真实密钥。
 
 ## 11. 验收口径
 
