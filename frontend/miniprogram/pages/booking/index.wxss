@@ -1,0 +1,6 @@
+.field { display: flex; align-items: center; justify-content: space-between; margin-top: 24rpx; }
+.field.column { display: block; }
+.stepper { display: flex; align-items: center; gap: 20rpx; }
+.step { width: 56rpx; height: 56rpx; border-radius: 50%; background: #f1f5f9; text-align: center; line-height: 56rpx; font-size: 34rpx; }
+.step-val { min-width: 40rpx; text-align: center; }
+.remark { width: 100%; height: 140rpx; background: #f1f5f9; border-radius: 14rpx; padding: 16rpx; margin-top: 12rpx; font-size: 26rpx; }

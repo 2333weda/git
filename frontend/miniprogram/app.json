@@ -1,0 +1,28 @@
+{
+  "pages": [
+    "pages/availability/index",
+    "pages/bookings/index",
+    "pages/credit/index",
+    "pages/booking/index",
+    "pages/checkin/index",
+    "pages/appeal/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "智约",
+    "navigationBarBackgroundColor": "#0f766e",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f7fa"
+  },
+  "tabBar": {
+    "color": "#94a3b8",
+    "selectedColor": "#0f766e",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/availability/index", "text": "找场地" },
+      { "pagePath": "pages/bookings/index", "text": "我的预约" },
+      { "pagePath": "pages/credit/index", "text": "信用分" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

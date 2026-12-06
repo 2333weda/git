@@ -1,0 +1,8 @@
+.score-card { text-align: center; padding: 40rpx 24rpx; }
+.score { font-size: 96rpx; font-weight: 700; color: #0f766e; line-height: 1.2; }
+.warn { margin-top: 16rpx; color: #b91c1c; font-size: 26rpx; }
+.record { display: flex; justify-content: space-between; align-items: center; padding: 18rpx 0; border-bottom: 1rpx solid #eef2f7; }
+.record:last-child { border-bottom: none; }
+.delta { font-size: 32rpx; font-weight: 600; }
+.delta.up { color: #0f766e; }
+.delta.down { color: #b91c1c; }

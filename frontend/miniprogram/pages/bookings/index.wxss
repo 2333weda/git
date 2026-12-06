@@ -1,0 +1,11 @@
+.filters { display: flex; gap: 12rpx; overflow-x: auto; padding-bottom: 16rpx; }
+.chip {
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 24rpx;
+  white-space: nowrap;
+}
+.chip.on { background: #0f766e; color: #fff; }
+.actions { display: flex; gap: 16rpx; margin-top: 20rpx; }

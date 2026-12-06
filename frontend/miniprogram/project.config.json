@@ -1,0 +1,16 @@
+{
+  "description": "智约 · 校园共享空间预约平台（学生端）",
+  "packOptions": { "ignore": [] },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.9.0",
+  "appid": "touristappid",
+  "projectname": "zhiyue-miniprogram",
+  "condition": {}
+}

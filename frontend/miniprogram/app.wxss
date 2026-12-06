@@ -1,0 +1,47 @@
+/** 通用样式：与需求说明书的低保真稿保持一致的视觉语言 */
+page {
+  background: #f5f7fa;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+}
+
+.container { padding: 24rpx 24rpx 40rpx; }
+
+.card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.05);
+}
+
+.card-title { font-size: 32rpx; font-weight: 600; margin-bottom: 12rpx; }
+.muted { color: #64748b; font-size: 24rpx; }
+
+.row { display: flex; align-items: center; justify-content: space-between; }
+.btn {
+  background: #0f766e;
+  color: #fff;
+  border-radius: 14rpx;
+  padding: 20rpx;
+  text-align: center;
+  font-size: 30rpx;
+}
+.btn.ghost { background: #e2e8f0; color: #334155; }
+.btn.small { padding: 12rpx 20rpx; font-size: 26rpx; display: inline-block; }
+.btn[disabled] { opacity: 0.5; }
+
+.tag {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  background: #e2e8f0;
+  color: #334155;
+}
+.tag.free { background: #ccfbf1; color: #0f766e; }
+.tag.full { background: #fee2e2; color: #b91c1c; }
+.tag.maint { background: #fef3c7; color: #92400e; }
+
+.empty { text-align: center; color: #94a3b8; padding: 60rpx 0; font-size: 26rpx; }

@@ -1,38 +1,45 @@
 # 学生端小程序（frontend/miniprogram）
 
-微信小程序（原生），唯一学生入口。对应需求说明书 4.1 节 S-01 ~ S-06。
+微信小程序（原生），唯一学生入口，对应需求说明书 4.1 节 S-01 ~ S-06。
 
-## 规划结构
+## 启动
 
-```
-miniprogram/
-├─ pages/
-│  ├─ availability/   S-01 空档查询
-│  ├─ booking/        S-02 预约下单
-│  ├─ checkin/        S-03 扫码签到
-│  ├─ bookings/       S-04 我的预约
-│  ├─ appeal/         S-05 取消与申诉
-│  └─ credit/         S-06 信用分
-├─ utils/             请求封装、时间与时段工具
-├─ components/        时段条、场地卡片等
-├─ app.json / app.js
-└─ project.config.json
-```
+1. 先启动后端：`cd backend && pnpm dev`（默认 `http://localhost:3000`）
+2. 微信开发者工具 → 导入项目 → 目录选 `frontend/miniprogram`
+3. AppID 填自己的或选「测试号」；`project.config.json` 中 `urlCheck` 已关闭，本地调试可直接连 `127.0.0.1`
+4. 编译即可运行
 
-## 主流程
+## 登录
 
-```
-S-01 选时段 → S-02 下单 → S-04 看状态 → 到店 S-03 签到
-                    S-04 → S-05 取消/申诉 → S-06 信用分
-```
+`utils/api.js` 的登录流程：
 
-## 约定
+1. `wx.login()` 取 code → `POST /auth/login`
+2. 后端未配置 `WX_APPID / WX_SECRET` 时返回 501，自动回退 `code = "dev:1"`（对应种子账号「学生甲」）
+3. 拿到 token 存 `wx.setStorageSync('zy_token')`，之后请求自动带 `Authorization`
 
-- 时段选择器只提供 `:00` / `:30`，非整 30 分钟的提交由服务端拒绝（`SLOT_ALIGN_INVALID`）
-- 预约表单失败时保留已填内容，并按错误码给出文案与最近可约时段
-- 签到码短时效、仅本人可见，禁止转借；截图转发按无效处理
-- 不引入 npm 构建链，保持原生工程，便于微信开发者工具直接导入
+配好 AppID 后把后端 `.env` 里 `WX_APPID / WX_SECRET` 填上，就会走真实的 `jscode2session`。
 
-## 状态
+**真机调试注意**：手机不能访问电脑的 `127.0.0.1`，需要把 `utils/api.js` 里的 `BASE` 改成电脑局域网 IP（如 `http://192.168.1.10:3000/api/v1`），并在开发者工具里勾选「不校验合法域名」。
 
-⬜ 尚未初始化，待后端接口可用后开始。
+## 页面
+
+| 文件 | 页面 | 接口 |
+| --- | --- | --- |
+| `pages/availability` | S-01 空档查询 + AI 找位 | `GET /availability`、`POST /ai/find-slot` |
+| `pages/booking` | S-02 预约下单 | `POST /bookings` |
+| `pages/checkin` | S-03 扫码签到 | `POST /bookings/:id/checkin` |
+| `pages/bookings` | S-04 我的预约 | `GET /bookings`、`POST /bookings/:id/cancel`、`POST /bookings/:id/finish` |
+| `pages/appeal` | S-05 取消与申诉 | `POST /bookings/:id/appeals` |
+| `pages/credit` | S-06 信用分 | `GET /me/credit`、`GET /me/credit/records` |
+
+## 交互约定
+
+- 空档三态：`FREE` 可约、`FULL` 已满、`MAINTENANCE` 维护，点击非可约时段会提示原因
+- AI 找位：一句话描述 → 解析出日期/时段/人数/场地类型 → 直接给出可约时段，点击即可下单
+- 签到：扫场地二维码或手输签到码；窗口为开始前 15 分钟至开始后 15 分钟
+- 错误提示直接展示后端 `error.message`（如「与前后预约需间隔 20 分钟」），不做二次翻译
+
+## 已知限制（课程范围内）
+
+- 申诉截图上传未接入（对象存储未配置），接口支持 `images` 字段，接入后补上传逻辑
+- 首页未做下拉刷新与骨架屏

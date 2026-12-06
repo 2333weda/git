@@ -1,0 +1,26 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">{{name}}</view>
+    <view class="muted">{{start}} ~ {{end}}</view>
+
+    <view class="field">
+      <text>同行人数</text>
+      <view class="stepper">
+        <view class="step" data-delta="-1" bindtap="onHeadcount">−</view>
+        <view class="step-val">{{headcount}}</view>
+        <view class="step" data-delta="1" bindtap="onHeadcount">+</view>
+      </view>
+    </view>
+
+    <view class="field column">
+      <text>备注（可选，100 字以内）</text>
+      <textarea class="remark" maxlength="100" placeholder="例如：小组讨论，需要投影" bindinput="onRemark" value="{{remark}}" />
+    </view>
+  </view>
+
+  <view class="card muted">
+    提交前请确认：单次最长 4 小时、时间须为 30 分钟整数倍、与前后预约需间隔 20 分钟。违反时系统会返回具体原因。
+  </view>
+
+  <view class="btn" bindtap="submit" disabled="{{loading}}">{{loading ? '提交中…' : '确认预约'}}</view>
+</view>

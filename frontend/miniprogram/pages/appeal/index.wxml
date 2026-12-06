@@ -1,0 +1,11 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">取消与申诉</view>
+    <view class="muted">仅「爽约」记录或处于停权期时可申诉；一条预约限申诉一次，请如实填写情况。</view>
+
+    <textarea class="content" maxlength="200" placeholder="说明当天未能到场的原因，例如：突发就医，附就诊单。" bindinput="onInput" value="{{content}}" />
+    <view class="muted" style="text-align: right;">{{content.length}}/200</view>
+
+    <view class="btn" bindtap="submit" disabled="{{loading}}">{{loading ? '提交中…' : '提交申诉'}}</view>
+  </view>
+</view>

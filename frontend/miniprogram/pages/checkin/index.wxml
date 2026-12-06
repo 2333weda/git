@@ -1,0 +1,13 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">扫码签到</view>
+    <view class="muted">签到窗口：预约开始前 15 分钟至开始后 15 分钟。超时未签到会自动判为爽约并释放时段。</view>
+
+    <view class="btn scan" bindtap="scan">扫场地二维码</view>
+
+    <view class="muted" style="margin-top: 24rpx;">或手动输入签到码</view>
+    <input class="code-input" placeholder="场地签到码" value="{{token}}" bindinput="onToken" />
+
+    <view class="btn" style="margin-top: 24rpx;" bindtap="submit" disabled="{{loading}}">{{loading ? '签到中…' : '确认签到'}}</view>
+  </view>
+</view>
