@@ -30,7 +30,7 @@
 | 需求分析 | 需求说明书 V0.8（第 1—7 章） | ✅ 已完成 |
 | 原型设计 | 小程序 6 页 + 后台 6 模块低保真稿 | ✅ 已完成 |
 | 工程设计 | 仓库、目录结构、分支与提交规范 | ✅ 本次完成 |
-| 概要 / 详细设计 | 模块设计、接口契约、表结构 | ⬜ 待开始 |
+| 概要 / 详细设计 | 模块设计、接口契约、表结构 | ✅ v0.1 已完成 |
 | 编码实现 | 小程序、后台、API、数据库 | ⬜ 待开始 |
 | 部署交付 | 云端环境、HTTPS、探活与备份 | ⬜ 待开始 |
 
@@ -71,7 +71,7 @@
 | 编号 | 约束 | 判定要点 | 错误码 / HTTP |
 | --- | --- | --- | --- |
 | C-01 | 提前预约窗口越界 | 早于当前时间，或晚于"当前 + 14 天" | `WINDOW_EXCEEDED` / 400 |
-| C-02 | 单次最长时长超限 | 时长 > 4 小时（等于允许） | `DURATION_EXCEEDED` / 400 |
+| C-02 | 单次最长时长超限 | 时长 > 4 小时（等于 4 小时允许） | `DURATION_EXCEEDED` / 400 |
 | C-03 | 预约粒度不匹配 | 开始时间或时长非 30 分钟整数倍 | `SLOT_ALIGN_INVALID` / 400 |
 | C-04 | 时间顺序或跨天 | 结束 ≤ 开始，或跨自然日 | `TIME_INVALID` / 400 |
 | C-05 | 时段重叠 | 与 `PENDING` / `CHECKED_IN` 单重叠（首尾相接不算） | `SLOT_CONFLICT` / 409 |
@@ -126,10 +126,10 @@
 | --- | --- | --- |
 | 学生端 | 微信小程序（原生，6 页） | 唯一学生入口 |
 | 管理端 | Vue 3 + Vite + Element Plus（6 模块） | 唯一管理入口 |
-| 后端 | Node.js（Express / Koa）或 Java（Spring Boot） | 二选一，确定后回填本节 |
+| 后端 | Node.js 20 + Express 4 + mysql2 | 决策记录见[概要设计](docs/design/概要设计.md)第 3 节 |
 | 数据库 | MySQL 8 | 时隙唯一索引防并发重复单 |
 | 文件存储 | 对象存储 | 签到截图、场地图片，只发 15 分钟短时效签名 URL |
-| 部署 | 云服务器 + Nginx + HTTPS | 后端 PM2（Node）或 Docker（Java） |
+| 部署 | 云服务器 + Nginx + HTTPS | PM2 守护 Node 进程 |
 
 ## 8. 目录结构
 
@@ -228,6 +228,10 @@ mysql -u root -p < db/schema.sql                       # schema 随功能分支�
 | 需求说明书 V0.8（第 1—7 章，含约束、用例、权限矩阵） | [docs/requirements/](docs/requirements/) |
 | 低保真原型截图集（14 页 PDF） | [docs/prototypes/](docs/prototypes/) |
 | 可交互原型（小程序 6 页 + 后台 6 模块，纯 HTML） | [docs/prototypes/html/](docs/prototypes/html/) |
+| 概要设计（架构、模块划分、规则引擎、状态机、时序） | [docs/design/概要设计.md](docs/design/概要设计.md) |
+| 数据库设计（表字典、索引、并发与事务） | [docs/design/数据库设计.md](docs/design/数据库设计.md) |
+| 接口契约（全部接口、错误码、脱敏、限流） | [docs/api/接口契约.md](docs/api/接口契约.md) |
+| 建表脚本与验收数据 | [db/schema.sql](db/schema.sql) · [db/seed.sql](db/seed.sql) |
 | 协作规范（分支、提交、MR、冲突处理） | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 部署说明 | [deploy/README.md](deploy/README.md) |
 | 业务规则卡、小组分工与贡献表 | 附件（学习通提交） |
