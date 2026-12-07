@@ -138,17 +138,21 @@ test('S-01 AI 找位：自然语言解析并给出可约时段', async (t) => {
   assert.equal(page.data.aiResult.parsed.headcount, 2);
 });
 
-test('S-02 下单页：提交后写入预约并跳转我的预约', async (t) => {
+test('S-02 下单页：可选 1 小时并提交成功', async (t) => {
   if (!dbUp) return t.skip('数据库不可用');
-  const start = at(1, 15);
-  const end = at(1, 16);
+  const date = new Date(Date.now() + 8 * 3600 * 1000 + 86400000).toISOString().slice(0, 10);
   const page = mountPage('pages/booking/index.js', {
     resourceId: '1',
     name: encodeURIComponent('研讨室 A'),
-    start: encodeURIComponent(start.toISOString()),
-    end: encodeURIComponent(end.toISOString()),
+    date,
+    start: '15:00',
   });
   assert.equal(page.data.resourceId, 1);
+  assert.ok(await waitFor(() => page.data.options.length > 0), '应读取到可选时长');
+  assert.ok(page.data.options.includes(60), '应支持 1 小时');
+  assert.equal(page.data.default, undefined);
+  page.pickDuration({ currentTarget: { dataset: { value: 60 } } });
+  assert.equal(page.data.end, '16:00');
   page.onHeadcount({ currentTarget: { dataset: { delta: 1 } } });
   assert.equal(page.data.headcount, 2);
 

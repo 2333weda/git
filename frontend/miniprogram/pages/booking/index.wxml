@@ -1,26 +1,51 @@
 <view class="container">
-  <view class="card">
-    <view class="card-title">{{name}}</view>
-    <view class="muted">{{timeText}}</view>
+  <view wx:if="{{error}}" class="card">
+    <view class="card-title">加载失败</view>
+    <view class="muted">{{error}}</view>
+    <view class="btn" style="margin-top: 20rpx;" bindtap="loadFreeRange">重新加载</view>
+  </view>
 
-    <view class="field">
-      <text>同行人数</text>
-      <view class="stepper">
-        <view class="step" data-delta="-1" bindtap="onHeadcount">−</view>
-        <view class="step-val">{{headcount}}</view>
-        <view class="step" data-delta="1" bindtap="onHeadcount">+</view>
+  <block wx:else>
+    <view class="card">
+      <view class="card-title">{{name}}</view>
+      <view class="muted">{{date}} · {{start}} 开始</view>
+
+      <view class="field column">
+        <text>预约时长（最短 30 分钟，最长 4 小时）</text>
+        <view class="duration-list" wx:if="{{!loadingSlots}}">
+          <view
+            wx:for="{{options}}"
+            wx:key="*this"
+            class="duration {{durationMinutes === item ? 'active' : ''}}"
+            data-value="{{item}}"
+            bindtap="pickDuration"
+          >
+            {{item >= 60 ? item / 60 + ' 小时' : item + ' 分钟'}}
+          </view>
+        </view>
+        <view wx:else class="muted">正在读取可约时段…</view>
+        <view class="end-hint">结束时间：{{end}}（{{timeText}}）</view>
+      </view>
+
+      <view class="field">
+        <text>同行人数</text>
+        <view class="stepper">
+          <view class="step" data-delta="-1" bindtap="onHeadcount">−</view>
+          <view class="step-val">{{headcount}}</view>
+          <view class="step" data-delta="1" bindtap="onHeadcount">+</view>
+        </view>
+      </view>
+
+      <view class="field column">
+        <text>备注（可选，100 字以内）</text>
+        <textarea class="remark" maxlength="100" placeholder="例如：小组讨论，需要投影" bindinput="onRemark" value="{{remark}}" />
       </view>
     </view>
 
-    <view class="field column">
-      <text>备注（可选，100 字以内）</text>
-      <textarea class="remark" maxlength="100" placeholder="例如：小组讨论，需要投影" bindinput="onRemark" value="{{remark}}" />
+    <view class="card muted">
+      提交前请确认：开始时间按 30 分钟对齐、单次最长 4 小时、与前后预约需间隔 20 分钟。违反时系统会返回具体原因。
     </view>
-  </view>
 
-  <view class="card muted">
-    提交前请确认：单次最长 4 小时、时间须为 30 分钟整数倍、与前后预约需间隔 20 分钟。违反时系统会返回具体原因。
-  </view>
-
-  <view class="btn" bindtap="submit" disabled="{{loading}}">{{loading ? '提交中…' : '确认预约'}}</view>
+    <view class="btn" bindtap="submit" disabled="{{loading || loadingSlots}}">{{loading ? '提交中…' : '确认预约'}}</view>
+  </block>
 </view>

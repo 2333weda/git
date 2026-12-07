@@ -66,12 +66,11 @@ async function main() {
   // 3. 下单页
   page = await mp.navigateTo(
     `/pages/booking/index?resourceId=1&name=${encodeURIComponent('研讨室 A')}` +
-      `&start=${encodeURIComponent(`${localDate(1)}T15:00:00+08:00`)}` +
-      `&end=${encodeURIComponent(`${localDate(1)}T16:00:00+08:00`)}`,
+      `&date=${localDate(1)}&start=15:00`,
   );
   await sleep(1500);
   data = await page.data();
-  console.log('[S-02] booking page =', data.name, data.start);
+  console.log('[S-02] booking page =', data.name, data.start, '| 时长选项', data.options.length, '| 选中', data.durationMinutes, '分钟');
   await shot(mp, '03-booking');
 
   // 4. 通过接口创建一条预约，让列表有数据（避开原生弹窗阻塞自动化）

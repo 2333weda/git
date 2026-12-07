@@ -24,7 +24,7 @@ function formatHM(date) {
 }
 
 /** 生成某场地某日的三态时隙 */
-async function buildSlots(resource, dateStr, { occupied, maintenance }, granularity) {
+async function buildSlots(resource, dateStr, { occupied, maintenance, bufferBlocks }, granularity) {
   const start = dayStart(dateStr);
   const open = new Date(start.getTime() + timeToMinutes(resource.openHour) * MINUTE);
   const close = new Date(start.getTime() + timeToMinutes(resource.closeHour) * MINUTE);
@@ -43,6 +43,11 @@ async function buildSlots(resource, dateStr, { occupied, maintenance }, granular
       maintenance.some((w) => s < new Date(w.endAt) && e > new Date(w.startAt))
     ) {
       state = 'MAINTENANCE';
+    } else if (
+      (bufferBlocks || []).some((b) => s < new Date(b.blockEnd) && e > new Date(b.blockStart))
+    ) {
+      // 与已有预约间隔不足 20 分钟的时隙按不可约处理（C-06）
+      state = 'FULL';
     }
     slots.push({ start: formatHM(s), end: formatHM(e), state });
   }
@@ -72,15 +77,29 @@ async function getAvailability(query) {
       WHERE resource_id IN (?) AND slot_start >= ? AND slot_start < ?`,
     [ids, day, nextDay],
   );
+  const [bufferRows] = await pool.query(
+    `SELECT resource_id AS resourceId, start_at AS startAt, end_at AS endAt FROM bookings
+      WHERE resource_id IN (?) AND status IN ('PENDING','CHECKED_IN')
+        AND start_at < ? AND end_at > ?`,
+    [ids, nextDay, day],
+  );
   const [maintenanceRows] = await pool.query(
     `SELECT resource_id AS resourceId, start_at AS startAt, end_at AS endAt FROM maintenance_windows
       WHERE resource_id IN (?) AND start_at < ? AND end_at > ?`,
     [ids, nextDay, day],
   );
 
-  const byResource = new Map(resources.map((r) => [r.id, { occupied: [], maintenance: [] }]));
+  const byResource = new Map(resources.map((r) => [r.id, { occupied: [], maintenance: [], bufferBlocks: [] }]));
   for (const row of occupiedRows) byResource.get(row.resourceId)?.occupied.push(row.slotStart);
   for (const row of maintenanceRows) byResource.get(row.resourceId)?.maintenance.push(row);
+  for (const row of bufferRows) {
+    const start = new Date(row.startAt);
+    const end = new Date(row.endAt);
+    byResource.get(row.resourceId)?.bufferBlocks.push({
+      blockStart: new Date(start.getTime() - 20 * 60 * 1000),
+      blockEnd: new Date(end.getTime() + 20 * 60 * 1000),
+    });
+  }
 
   const venues = [];
   let detailSlots = null;

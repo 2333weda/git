@@ -171,7 +171,8 @@ test('空档查询：维护窗口显示 MAINTENANCE、已约占显示 FULL（S-0
   assert.equal(data.slots.length, 28, '08:00—22:00 共 28 个 30 分钟时隙');
   const maint = data.slots.filter((s) => s.state === 'MAINTENANCE').map((s) => s.start);
   assert.deepEqual(maint, ['12:00', '12:30']);
+  // 20:00—21:00 的预约会占用 20:00/20:30，并把前后 20 分钟内的时隙也标为不可约（19:30、21:00）
   const full = data.slots.filter((s) => s.state === 'FULL').map((s) => s.start);
-  assert.deepEqual(full, ['20:00', '20:30']);
-  assert.equal(data.venues[0].free_count, 24);
+  assert.deepEqual(full, ['19:30', '20:00', '20:30', '21:00']);
+  assert.equal(data.venues[0].free_count, 22);
 });

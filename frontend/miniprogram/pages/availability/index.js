@@ -161,24 +161,24 @@ Page({
   },
 
   onSlotTap(e) {
-    const { start, state, end } = e.currentTarget.dataset;
+    const { start, state } = e.currentTarget.dataset;
     if (state !== 'FREE') {
       wx.showToast({ title: state === 'FULL' ? '该时段已被预约' : '该时段场地维护中', icon: 'none' });
       return;
     }
-    this.book(start, end);
+    this.book(start);
   },
 
-  book(start, end) {
+  /** 只带开始时间，时长在订单页选择（30 分钟 ~ 4 小时） */
+  book(start) {
     const venue = this.data.selected;
     if (!venue || !start) return;
-    const endTime = end || this.addHalfHour(start);
     wx.navigateTo({
       url:
         `/pages/booking/index?resourceId=${venue.id}` +
         `&name=${encodeURIComponent(venue.name)}` +
-        `&start=${encodeURIComponent(`${this.data.date}T${start}:00+08:00`)}` +
-        `&end=${encodeURIComponent(`${this.data.date}T${endTime}:00+08:00`)}`,
+        `&date=${this.data.date}` +
+        `&start=${start}`,
     });
   },
 });

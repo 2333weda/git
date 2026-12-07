@@ -4,3 +4,14 @@
 .step { width: 56rpx; height: 56rpx; border-radius: 50%; background: #f1f5f9; text-align: center; line-height: 56rpx; font-size: 34rpx; }
 .step-val { min-width: 40rpx; text-align: center; }
 .remark { width: 100%; height: 140rpx; background: #f1f5f9; border-radius: 14rpx; padding: 16rpx; margin-top: 12rpx; font-size: 26rpx; box-sizing: border-box; }
+
+.duration-list { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 14rpx; }
+.duration {
+  padding: 12rpx 24rpx;
+  border-radius: 12rpx;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 26rpx;
+}
+.duration.active { background: #0f766e; color: #fff; }
+.end-hint { margin-top: 14rpx; color: #0f766e; font-size: 26rpx; }
