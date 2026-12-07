@@ -31,4 +31,12 @@ router.post('/approval-requests', authRequired, validate(requestSchema), async (
   }
 });
 
+router.get('/me/approval-requests', authRequired, async (req, res, next) => {
+  try {
+    res.json({ data: { items: await service.listMine(req.user.id) }, request_id: req.id });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;

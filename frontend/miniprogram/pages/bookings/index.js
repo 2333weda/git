@@ -55,6 +55,10 @@ Page({
     this.load();
   },
 
+  goApprovals() {
+    wx.navigateTo({ url: '/pages/my-approvals/index' });
+  },
+
   goCheckin(e) {
     wx.navigateTo({ url: `/pages/checkin/index?id=${e.currentTarget.dataset.id}` });
   },

@@ -58,7 +58,7 @@ async function listForAdmin(actor, { status, limit = 20, offset = 0 } = {}) {
   }
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const [rows] = await getPool().query(
-    `SELECT a.id, a.booking_id AS bookingId, a.user_id AS userId, a.status, a.content,
+    `SELECT a.id, a.booking_id AS bookingId, a.user_id AS userId, a.status, a.content, a.images,
             a.created_at AS createdAt, b.booking_no AS bookingNo, r.name AS resourceName
        FROM appeals a
        JOIN bookings b ON b.id = a.booking_id

@@ -59,4 +59,19 @@ async function updateStatus(conn, id, { status, reviewerId, note, bookingId }) {
   return result.affectedRows;
 }
 
-module.exports = { insertRequest, findById, listForAdmin, updateStatus };
+async function listMine(userId) {
+  const [rows] = await getPool().query(
+    `SELECT a.id, a.resource_id AS resourceId, r.name AS resourceName,
+            a.start_at AS startAt, a.end_at AS endAt, a.request_type AS requestType,
+            a.reason, a.status, a.review_note AS reviewNote, a.reviewed_at AS reviewedAt,
+            a.booking_id AS bookingId, a.created_at AS createdAt
+       FROM approval_requests a
+       LEFT JOIN resources r ON r.id = a.resource_id
+      WHERE a.applicant_id = ?
+      ORDER BY a.created_at DESC, a.id DESC LIMIT 50`,
+    [userId],
+  );
+  return rows;
+}
+
+module.exports = { insertRequest, findById, listForAdmin, updateStatus, listMine };

@@ -214,3 +214,18 @@ test('特殊预约申请页：提交后生成 PENDING 审批单', async (t) => {
   assert.equal(row.request_type, 'OVER_LONG');
   assert.ok(row.reason.includes('评审'));
 });
+
+test('我的申请页：显示审批状态与理由', async (t) => {
+  if (!dbUp) return t.skip('数据库不可用');
+  await getPool().query(
+    `INSERT INTO approval_requests (applicant_id, resource_id, start_at, end_at, request_type, reason, status)
+     VALUES (1, 1, '2026-12-20 18:00:00', '2026-12-20 22:00:00', 'OVER_LONG', '集中评审', 'PENDING')`,
+  );
+  const page = mountPage('pages/my-approvals/index.js');
+  await page.onShow();
+  assert.ok(await waitFor(() => page.data.items.length >= 1));
+  const row = page.data.items[0];
+  assert.equal(row.status_text, '待审批');
+  assert.equal(row.type_text, '超过 4 小时');
+  assert.ok(row.reason.includes('评审'));
+});

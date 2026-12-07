@@ -12,6 +12,8 @@ const appealRoutes = require('./modules/appeal/routes');
 const approvalRoutes = require('./modules/approval/routes');
 const aiRoutes = require('./modules/ai/routes');
 const adminRoutes = require('./modules/admin/routes');
+const filesRoutes = require('./modules/files/routes');
+const bookingAdminRoutes = require('./modules/booking/admin-routes');
 const venueAdminRoutes = require('./modules/venue/admin-routes');
 const userAdminRoutes = require('./modules/user/admin-routes');
 
@@ -31,6 +33,8 @@ function createApp() {
   app.use('/api/v1/venues', venueRoutes);
   app.use('/api/v1/availability', availabilityRoutes);
   app.use('/api/v1/admin', adminRoutes);
+  app.use('/api/v1/admin/bookings', bookingAdminRoutes);
+  app.use('/api/v1/files', filesRoutes);
   app.use('/api/v1/admin/venues', venueAdminRoutes);
   app.use('/api/v1/admin/users', userAdminRoutes);
   app.use('/api/v1', creditRoutes); // /me/credit

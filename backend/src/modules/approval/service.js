@@ -183,4 +183,21 @@ async function decide(actor, requestId, action, note) {
   return { id: requestId, status: 'APPROVED', booking_id: bookingId };
 }
 
-module.exports = { createRequest, listForAdmin, decide, formatRequest };
+async function listMine(userId) {
+  const rows = await repo.listMine(userId);
+  return rows.map((r) => ({
+    id: r.id,
+    resource_name: r.resourceName || null,
+    start_at: toApiTime(r.startAt),
+    end_at: toApiTime(r.endAt),
+    request_type: r.requestType,
+    reason: r.reason,
+    status: r.status,
+    review_note: r.reviewNote || null,
+    reviewed_at: r.reviewedAt ? toApiTime(r.reviewedAt) : null,
+    booking_id: r.bookingId || null,
+    created_at: toApiTime(r.createdAt),
+  }));
+}
+
+module.exports = { createRequest, listForAdmin, decide, formatRequest, listMine };

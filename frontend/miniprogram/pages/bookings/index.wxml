@@ -1,4 +1,8 @@
 <view class="container">
+  <view class="quick-row">
+    <view class="chip" bindtap="goApprovals">我的特殊预约申请</view>
+  </view>
+
   <view class="filters">
     <view class="chip {{filter === '' ? 'on' : ''}}" data-status="" bindtap="onFilter">全部</view>
     <view class="chip {{filter === 'PENDING' ? 'on' : ''}}" data-status="PENDING" bindtap="onFilter">待签到</view>

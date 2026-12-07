@@ -1,0 +1,4 @@
+.status { font-size: 22rpx; padding: 4rpx 16rpx; border-radius: 999rpx; }
+.status.ok { background: #ccfbf1; color: #0f766e; }
+.status.bad { background: #fee2e2; color: #b91c1c; }
+.status.wait { background: #fef3c7; color: #92400e; }

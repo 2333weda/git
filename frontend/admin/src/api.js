@@ -86,6 +86,14 @@ export const api = {
   bindResources: (id, resourceIds) =>
     request(`/admin/users/${id}/resources`, { method: 'POST', body: { resource_ids: resourceIds } }),
 
+  adminBookings: (query) => request('/admin/bookings', { query }),
+  adminCheckin: (id, remark) => request(`/admin/bookings/${id}/checkin`, { method: 'POST', body: { remark } }),
+  adminCancelBooking: (id) => request(`/admin/bookings/${id}/cancel`, { method: 'POST', body: {} }),
+
+  appeals: (status = 'PENDING_REVIEW') => request('/admin/appeals', { query: { status } }),
+  approveAppeal: (id, note) => request(`/admin/appeals/${id}/approve`, { method: 'POST', body: { note } }),
+  rejectAppeal: (id, note) => request(`/admin/appeals/${id}/reject`, { method: 'POST', body: { note } }),
+
   noShows: (query) => request('/admin/no-shows', { query }),
   utilization: (query) => request('/admin/utilization', { query }),
   logs: (query) => request('/admin/operation-logs', { query }),
