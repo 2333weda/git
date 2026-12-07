@@ -194,7 +194,9 @@ chore(deploy): 添加 Nginx 反向代理配置示例
 
 ## 10. 本地开发
 
-> 后端脚手架已可运行；管理端与小程序待建。
+> **Windows 一键启动**：双击桌面「智约-启动全部」，或运行 `scripts\start-all.bat`。
+> 它会依次启动便携版 MySQL（3307）、后端（3000）、管理后台（5173）并打开浏览器。
+> 只控制数据库：`scripts\start-mysql.bat` / `scripts\stop-mysql.bat`。
 
 ```bash
 # 后端（已就绪）
