@@ -6,7 +6,8 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DB_NAME="${DB_NAME:-zhiyue}"
 DB_USER="${DB_USER:-zhiyue}"
-DB_PASS="${DB_PASS:-CHANGE_ME_DB_PASSWORD}"
+DB_PASS="${DB_PASS:-$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20)}"
+DB_PASS_FILE="/root/.zhiyue-db-pass"
 NODE_VERSION="${NODE_VERSION:-22.14.0}"
 
 echo "==> 1/7 安装系统依赖"
@@ -26,6 +27,7 @@ npm install -g pm2 pnpm@10
 
 echo "==> 3/7 初始化 MySQL"
 systemctl enable --now mysql
+install -m 600 /dev/null "${DB_PASS_FILE}" && echo "${DB_PASS}" > "${DB_PASS_FILE}"
 mysql <<SQL
 CREATE DATABASE IF NOT EXISTS ${DB_NAME} DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';
@@ -92,3 +94,4 @@ echo "部署完成："
 echo "  管理后台  http://<公网IP>/"
 echo "  健康检查  http://<公网IP>/healthz"
 echo "  账号      M0001 / zhiyue123（场地管理员）、C0001 / zhiyue123（学院管理员）"
+echo "  数据库密码 见 ${DB_PASS_FILE}（已随机生成，请勿提交仓库）"
