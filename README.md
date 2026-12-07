@@ -131,6 +131,30 @@
 | 文件存储 | 对象存储 | 签到截图、场地图片，只发 15 分钟短时效签名 URL |
 | 部署 | 云服务器 + Nginx + HTTPS | PM2 守护 Node 进程 |
 
+### 7.1 架构图
+
+```
+┌─────────────────┐        HTTPS/HTTP        ┌──────────────────────────────┐
+│  微信小程序      │ ───────────────────────▶ │  Nginx（80/443）              │
+│  学生端 6 页面   │                          │  ├── /            管理后台静态包 │
+└─────────────────┘                          │  └── /api/  反向代理 ──┐      │
+                                             └───────────────────────┼──────┘
+┌─────────────────┐        /api/v1           ┌───────────────────────▼──────┐
+│  Vue 管理后台    │ ───────────────────────▶ │  Node.js (Express) :3000      │
+│  场地/审批/统计  │                          │  鉴权 · 规则引擎 · 预约 · AI   │
+└─────────────────┘                          └───────────┬──────────────────┘
+                                                         │ mysql2 连接池
+                                             ┌───────────▼──────────────────┐
+                                             │  MySQL 8（17 张表）           │
+                                             │  唯一索引兜底并发            │
+                                             └──────────────────────────────┘
+                                                         │
+                                             ┌───────────▼──────────────────┐
+                                             │  DeepSeek（OpenAI 兼容）      │
+                                             │  仅抽槽位；可用性由 SQL 决定  │
+                                             └──────────────────────────────┘
+```
+
 ## 8. 目录结构
 
 ```
@@ -218,6 +242,41 @@ cd frontend/admin && pnpm install && pnpm dev          # http://localhost:5173
 
 环境变量统一走 `.env`（模板见 `backend/.env.example`），不入库；示例只写占位，不写真实密钥。
 
+### 10.1 环境变量清单
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PORT` | `3000` | 后端监听端口 |
+| `NODE_ENV` | `development` | `production` 时关闭 dev 登录与详细错误 |
+| `JWT_SECRET` | 无（必填） | 签发 token 的密钥，生产环境务必更换 |
+| `JWT_EXPIRES_IN` | `2h` | token 有效期 |
+| `DB_HOST` / `DB_PORT` | `127.0.0.1` / `3307`（本地）/ `3306`（生产） | MySQL 地址 |
+| `DB_USER` / `DB_PASSWORD` / `DB_NAME` | `root` / 空 / `zhiyue` | 数据库账号 |
+| `ENABLE_JOBS` | `false`（生产建议 `true`） | 是否启用超时释放等定时任务 |
+| `WX_APPID` / `WX_SECRET` | 空 | 不填时小程序走 `dev:<id>` 兜底登录 |
+| `ALLOW_DEV_LOGIN` | `false` | 生产环境是否允许 `dev:` 演示登录 |
+| `LLM_API_KEY` | 空 | 不填时 AI 找位自动降级为规则解析 |
+| `LLM_BASE_URL` | `https://api.deepseek.com/v1` | OpenAI 兼容地址 |
+| `LLM_MODEL` | `deepseek-chat` | 模型名 |
+| `LLM_TIMEOUT_MS` | `2500` | 超时后降级规则解析 |
+
+> 密钥只写在 `backend/.env`（已在 `.gitignore`），仓库里只有 `.env.example` 占位符。
+
+### 10.2 常见错误排查
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 后端启动报 `ER_ACCESS_DENIED_ERROR` | 数据库账号/密码与 `.env` 不一致 | 核对 `DB_*`，确认 MySQL 已启动 |
+| `readyz` 返回 503 | 数据库不可用 | 先启 MySQL，检查 3307/3306 端口 |
+| 管理后台登录「服务端异常」 | 后端连不上库 | 看 `pm2 logs` / 控制台，确认 `/readyz` |
+| 手机请求超时、服务器无访问日志 | 手机没连同一网络，或防火墙未放行 | 查手机浏览器能否打开 `/healthz` |
+| 真机报 `url not in domain list` | 微信要求 HTTPS + 已备案域名 | 配置域名并加入小程序「服务器域名」 |
+| `set: pipefail: invalid option name` | 脚本是 CRLF 换行 | `sed -i 's/
+$//'` 后重跑 |
+| MySQL 启动失败 `errno 13` | 临时目录不可写 | 用 `--tmpdir=.mysql/tmp` |
+| `pnpm` 报 ignored build scripts | esbuild 构建脚本未批准 | `pnpm approve-builds` 或忽略 |
+| 导出 Word/PDF 报无临时目录 | Office COM 需要可写 TEMP | 指定 TEMP 到工作区后重试 |
+
 ## 11. 验收口径
 
 | 维度 | 指标 |
@@ -238,6 +297,7 @@ cd frontend/admin && pnpm install && pnpm dev          # http://localhost:5173
 | 数据库设计（表字典、索引、并发与事务） | [docs/design/数据库设计.md](docs/design/数据库设计.md) |
 | 接口契约（全部接口、错误码、脱敏、限流） | [docs/api/接口契约.md](docs/api/接口契约.md) |
 | 建表脚本与验收数据 | [db/schema.sql](db/schema.sql) · [db/seed.sql](db/seed.sql) |
+| AI 使用日志（≥15 条，含采纳/驳回与踩坑） | [docs/ai-log.md](docs/ai-log.md) |
 | 验收操作手册（按顺序执行 + 边界用例 + 材料清单） | [docs/验收操作手册.md](docs/验收操作手册.md) |
 | 协作规范（分支、提交、MR、冲突处理） | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 部署说明 | [deploy/README.md](deploy/README.md) |

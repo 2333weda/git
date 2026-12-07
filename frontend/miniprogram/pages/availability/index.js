@@ -28,6 +28,7 @@ Page({
     followup: null,
     parsedText: '',
     error: '',
+    apiBase: api.BASE,
     loading: false,
   },
 

@@ -25,6 +25,7 @@
   <view wx:if="{{error}}" class="card error-card">
     <view class="card-title">加载失败</view>
     <view class="muted">{{error}}</view>
+    <view class="muted" style="margin-top: 8rpx; font-size: 22rpx;">接口：{{apiBase}}</view>
     <view class="btn" style="margin-top: 20rpx;" bindtap="retryLoad">重新加载</view>
   </view>
 

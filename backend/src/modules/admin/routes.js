@@ -10,6 +10,7 @@ const statsService = require('../stats/service');
 const logService = require('../log/service');
 const { isManagerOf } = require('../checkin/repository');
 const { AppError } = require('../../lib/errors');
+const { getPool } = require('../../db/pool');
 
 const router = express.Router();
 
@@ -133,6 +134,86 @@ router.get('/operation-logs', async (req, res, next) => {
   try {
     const data = await logService.list(req.user, req.query);
     res.json({ data, request_id: req.id });
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+const RULE_KEYS = {
+  MIN_SLOT_MINUTES: [15, 60],
+  MAX_DURATION_MINUTES: [60, 480],
+  GAP_MINUTES: [0, 60],
+  BOOKING_WINDOW_DAYS: [1, 30],
+  NO_SHOW_MINUTES: [5, 60],
+  SUSPEND_THRESHOLD: [1, 10],
+  SUSPEND_DAYS: [1, 30],
+  CREDIT_INIT: [0, 200],
+  CREDIT_NO_SHOW: [-50, 0],
+  LOG_RETENTION_DAYS: [30, 730],
+};
+
+/** M-06 规则参数：管理员只读，学院管理员可改（写操作日志） */
+router.get('/rules', async (req, res, next) => {
+  try {
+    const [rows] = await getPool().query(
+      'SELECT rule_key AS ruleKey, rule_value AS ruleValue FROM rule_configs ORDER BY rule_key',
+    );
+    res.json({
+      data: {
+        rules: Object.fromEntries(rows.map((r) => [r.ruleKey, Number(r.ruleValue)])),
+        keys: RULE_KEYS,
+      },
+      request_id: req.id,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put('/rules', validate(z.object({ rules: z.record(z.union([z.number(), z.string()])) })), async (req, res, next) => {
+  try {
+    if (req.user.role !== 'COLLEGE_ADMIN') throw new AppError('ROLE_FORBIDDEN');
+    const entries = Object.entries(req.validated.rules);
+    const updates = [];
+    for (const [key, raw] of entries) {
+      if (!RULE_KEYS[key]) throw AppError.validation([{ path: key, message: '未知规则项' }]);
+      const value = Number(raw);
+      const [min, max] = RULE_KEYS[key];
+      if (!Number.isFinite(value) || value < min || value > max) {
+        throw AppError.validation([{ path: key, message: `取值应在 ${min}—${max} 之间` }]);
+      }
+      updates.push([key, String(value)]);
+    }
+    if (!updates.length) throw AppError.validation([{ path: 'rules', message: '没有可更新的规则' }]);
+
+    const conn = await getPool().getConnection();
+    try {
+      await conn.beginTransaction();
+      const [before] = await conn.query(
+        'SELECT rule_key AS k, rule_value AS v FROM rule_configs WHERE rule_key IN (?)',
+        [updates.map((u) => u[0])],
+      );
+      for (const [key, value] of updates) {
+        await conn.query(
+          'UPDATE rule_configs SET rule_value = ?, updated_by = ?, effective_at = NOW() WHERE rule_key = ?',
+          [value, req.user.id, key],
+        );
+      }
+      await conn.query(
+        `INSERT INTO operation_logs (actor_id, actor_role, actor_name, action_type, target_type, target_id, before_json, after_json, ip)
+         VALUES (?, ?, ?, 'RULE_UPDATE', 'RULE_CONFIG', NULL, ?, ?, ?)`,
+        [req.user.id, req.user.role, req.user.name || null, JSON.stringify(before), JSON.stringify(updates), req.ip],
+      );
+      await conn.commit();
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+
+    res.json({ data: { updated: updates.length }, request_id: req.id });
   } catch (err) {
     next(err);
   }

@@ -32,6 +32,7 @@ function logout() {
         <el-menu-item index="/venues">场地与时段</el-menu-item>
         <el-menu-item index="/approvals">预约审批</el-menu-item>
         <el-menu-item index="/bookings">预约管理</el-menu-item>
+        <el-menu-item index="/rules">规则参数</el-menu-item>
         <el-menu-item index="/users">用户与角色</el-menu-item>
         <el-menu-item index="/failures">爽约名单</el-menu-item>
         <el-menu-item index="/utilization">利用率统计</el-menu-item>

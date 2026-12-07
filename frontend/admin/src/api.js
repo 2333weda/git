@@ -86,6 +86,9 @@ export const api = {
   bindResources: (id, resourceIds) =>
     request(`/admin/users/${id}/resources`, { method: 'POST', body: { resource_ids: resourceIds } }),
 
+  rules: () => request('/admin/rules'),
+  updateRules: (rules) => request('/admin/rules', { method: 'PUT', body: { rules } }),
+
   adminBookings: (query) => request('/admin/bookings', { query }),
   adminCheckin: (id, remark) => request(`/admin/bookings/${id}/checkin`, { method: 'POST', body: { remark } }),
   adminCancelBooking: (id) => request(`/admin/bookings/${id}/cancel`, { method: 'POST', body: {} }),
