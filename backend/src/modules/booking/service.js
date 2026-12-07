@@ -104,7 +104,8 @@ async function createBooking(userId, input, ctx = {}) {
     try {
       await repo.insertSlots(conn, resource.id, startAt, endAt, id, rules.MIN_SLOT_MINUTES);
     } catch (err) {
-      if (err.code === 'ER_DUP_ENTRY') {
+      // 唯一索引冲突或 InnoDB 死锁/锁等待，都视为并发抢占，统一返回 409 而不是 500
+      if (['ER_DUP_ENTRY', 'ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes(err.code)) {
         throw new AppError('SLOT_TAKEN', '该时段刚被他人约走，请重新选择');
       }
       throw err;
