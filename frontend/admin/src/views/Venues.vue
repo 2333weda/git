@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { api } from '../api';
+import QRCode from 'qrcode';
 
 const rows = ref([]);
 const TYPE_LABEL = { SEMINAR: '研讨室', STUDY: '自习区', COURT: '球场', PIANO: '琴房', OTHER: '其他' };
@@ -15,6 +16,13 @@ const current = ref(null);
 const maintenance = ref([]);
 const mwForm = reactive({ start_at: '', end_at: '', reason: '场地维护' });
 const qr = ref('');
+// 场地签到二维码
+const qrVisible = ref(false);
+const qrDataUrl = ref('');
+const qrToken = ref('');
+const qrSeconds = ref(0);
+const qrVenueName = ref('');
+const currentVenueId = ref(0);
 
 // 开放时段（周模板）
 const tplVisible = ref(false);
@@ -129,9 +137,18 @@ async function removeMaintenance(id) {
 }
 
 async function showQr(row) {
+  qrVenueName.value = row.name;
+  currentVenueId.value = row.id;
+  qrVisible.value = true;
+  await refreshQr(row.id);
+}
+
+async function refreshQr(venueId) {
   try {
-    const data = await api.qrToken(row.id);
-    qr.value = `${row.name}：${data.venue_token}（${data.expires_in} 秒后轮换）`;
+    const data = await api.qrToken(venueId);
+    qrToken.value = data.venue_token;
+    qrSeconds.value = data.expires_in;
+    qrDataUrl.value = await QRCode.toDataURL(data.venue_token, { margin: 1, width: 320 });
   } catch (err) {
     ElMessage.error(err.message);
   }
@@ -142,6 +159,21 @@ onMounted(load);
 
 <template>
   <div class="card">
+    <el-dialog v-model="qrVisible" :title="`${qrVenueName} · 签到二维码`" width="380px">
+      <div style="text-align: center">
+        <img v-if="qrDataUrl" :src="qrDataUrl" alt="场地签到二维码" style="width: 280px; height: 280px" />
+        <div style="margin-top: 8px; font-size: 12px; color: #64748b">
+          学生打开小程序「签到」→「扫一扫」扫此码；也可手动输入下方签到码
+        </div>
+        <div style="margin-top: 10px; font-family: monospace; font-size: 16px; letter-spacing: 1px">{{ qrToken }}</div>
+        <div style="font-size: 12px; color: #94a3b8; margin-top: 4px">{{ qrSeconds }} 秒后自动轮换</div>
+      </div>
+      <template #footer>
+        <el-button @click="qrVisible = false">关闭</el-button>
+        <el-button type="primary" @click="refreshQr(currentVenueId)">刷新二维码</el-button>
+      </template>
+    </el-dialog>
+
     <div class="toolbar">
       <el-button type="primary" @click="createVisible = true">新建场地</el-button>
       <el-button @click="load">刷新</el-button>

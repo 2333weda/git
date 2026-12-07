@@ -236,6 +236,7 @@ cd frontend/admin && pnpm install && pnpm dev          # http://localhost:5173
 | 数据库设计（表字典、索引、并发与事务） | [docs/design/数据库设计.md](docs/design/数据库设计.md) |
 | 接口契约（全部接口、错误码、脱敏、限流） | [docs/api/接口契约.md](docs/api/接口契约.md) |
 | 建表脚本与验收数据 | [db/schema.sql](db/schema.sql) · [db/seed.sql](db/seed.sql) |
+| 验收操作手册（按顺序执行 + 边界用例 + 材料清单） | [docs/验收操作手册.md](docs/验收操作手册.md) |
 | 协作规范（分支、提交、MR、冲突处理） | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 部署说明 | [deploy/README.md](deploy/README.md) |
 | 业务规则卡、小组分工与贡献表 | 附件（学习通提交） |
