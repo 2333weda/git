@@ -101,6 +101,29 @@ test('LLM 缺少时长时追问，补充后给出候选', async (t) => {
   assert.ok(second.candidates.length >= 1);
 });
 
+test('缺少时间/人数/时长时逐步追问，且每轮回答都写回会话', async (t) => {
+  if (!dbUp) return t.skip('数据库不可用');
+  await resetTestData();
+  useLLM(() => llmReply({ date: tomorrow(), venue_type: 'SEMINAR' }));
+
+  const q1 = await aiService.findSlot(1, { query: '明天找个研讨室' });
+  assert.equal(q1.needs_followup, true);
+  assert.equal(q1.field, 'start');
+
+  const q2 = await aiService.findSlot(1, { sessionId: q1.session_id, start: '15:00' });
+  assert.equal(q2.field, 'headcount', '选完时间后应问人数，而不是重新问时间');
+  assert.equal(q2.parsed.start, '15:00', '上一轮回答必须写回会话');
+
+  const q3 = await aiService.findSlot(1, { sessionId: q1.session_id, headcount: 2 });
+  assert.equal(q3.field, 'duration');
+  assert.equal(q3.parsed.headcount, 2);
+
+  const q4 = await aiService.findSlot(1, { sessionId: q1.session_id, durationMinutes: 60 });
+  assert.equal(q4.needs_followup, false);
+  assert.equal(q4.parsed.end, '16:00');
+  assert.ok(q4.candidates.length >= 1, '补齐信息后应给出候选');
+});
+
 test('LLM 超时或返回非法 JSON 时降级为规则解析', async (t) => {
   if (!dbUp) return t.skip('数据库不可用');
   await resetTestData();

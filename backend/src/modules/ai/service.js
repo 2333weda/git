@@ -53,6 +53,13 @@ function reasonFor(venue, freeCount, parsed) {
   return parts.join('，');
 }
 
+function nextQuestion(parsed) {
+  if (!parsed.start) return { field: 'start', question: '你几点开始用？', options: ['09:00', '14:00', '16:00', '19:00'] };
+  if (!parsed.headcount) return { field: 'headcount', question: '几个人？', options: [1, 2, 4, 6] };
+  if (!parsed.end) return { field: 'duration', question: '用多久？', options: [60, 120, 180] };
+  return null;
+}
+
 async function loadSession(userId, sessionId) {
   const [rows] = await getPool().query(
     'SELECT id, parsed, source FROM ai_find_sessions WHERE id = ? AND user_id = ? AND deleted_at IS NULL LIMIT 1',
@@ -106,35 +113,32 @@ async function findSlot(userId, input = {}) {
     sessionId = ins.insertId;
   }
 
-  // 追问：缺开始时间或时长
+  // 合并追问回答
   if (input.start && /^\d{2}:\d{2}$/.test(input.start)) parsed.start = input.start;
-  const durationMinutes = Number(input.durationMinutes) || null;
-  if (!parsed.start) {
+  if (Number(input.headcount) > 0) parsed.headcount = Number(input.headcount);
+  if (Number(input.durationMinutes) > 0) parsed.durationMinutes = Number(input.durationMinutes);
+  if (parsed.start && parsed.durationMinutes && !parsed.end) {
+    parsed.end = addMinutes(parsed.start, parsed.durationMinutes);
+  }
+
+  // 每轮都把槽位写回会话，避免下一次追问丢失已答信息
+  await getPool().query('UPDATE ai_find_sessions SET parsed = ? WHERE id = ?', [
+    JSON.stringify(parsed),
+    sessionId,
+  ]);
+
+  // 按「时间 → 人数 → 时长」的顺序追问，缺什么问什么
+  const next = nextQuestion(parsed);
+  if (next) {
     return {
       session_id: sessionId,
       source,
       needs_followup: true,
-      question: '你几点开始用？',
-      options: ['09:00', '14:00', '16:00', '19:00'],
+      field: next.field,
+      question: next.question,
+      options: next.options,
       parsed,
     };
-  }
-  if (!parsed.end) {
-    if (!durationMinutes) {
-      return {
-        session_id: sessionId,
-        source,
-        needs_followup: true,
-        question: '用多久？',
-        options: [60, 120, 180],
-        parsed,
-      };
-    }
-    parsed.end = addMinutes(parsed.start, durationMinutes);
-    await getPool().query('UPDATE ai_find_sessions SET parsed = ? WHERE id = ?', [
-      JSON.stringify(parsed),
-      sessionId,
-    ]);
   }
 
   let overview;

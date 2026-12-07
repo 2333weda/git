@@ -27,16 +27,20 @@ Page({
     candidates: [],
     followup: null,
     parsedText: '',
+    error: '',
     loading: false,
   },
 
   async onShow() {
+    this.setData({ loading: true, error: '' });
     try {
       await api.login();
       this.setData({ slots: [], selected: null, candidates: [], followup: null });
       await this.loadVenues();
     } catch (err) {
-      wx.showToast({ title: err.message, icon: 'none' });
+      this.setData({ error: err.message || '登录失败，请检查网络' });
+    } finally {
+      this.setData({ loading: false });
     }
   },
 
@@ -46,15 +50,19 @@ Page({
   },
 
   async loadVenues() {
-    this.setData({ loading: true });
+    this.setData({ loading: true, error: '' });
     try {
       const data = await api.request('/availability', { data: { date: this.data.date } });
       this.setData({ venues: data.venues });
     } catch (err) {
-      wx.showToast({ title: err.message, icon: 'none' });
+      this.setData({ error: err.message || '网络异常，请检查手机与电脑是否在同一 Wi-Fi' });
     } finally {
       this.setData({ loading: false });
     }
+  },
+
+  retryLoad() {
+    this.onShow();
   },
 
   async pickVenue(e) {
@@ -87,15 +95,16 @@ Page({
     try {
       const data = await api.request('/ai/find-slot', { method: 'POST', data: payload });
       const rawOptions = data.options || [];
-      const isDuration = typeof rawOptions[0] === 'number';
+      const field = data.field || (typeof rawOptions[0] === 'number' ? 'duration' : 'start');
       const followup = data.needs_followup
         ? {
             sessionId: data.session_id,
             question: data.question,
-            kind: isDuration ? 'duration' : 'start',
+            field,
             options: rawOptions.map((v) => ({
               value: v,
-              label: isDuration ? `${v / 60} 小时` : String(v),
+              label:
+                field === 'duration' ? `${v / 60} 小时` : field === 'headcount' ? `${v} 人` : String(v),
             })),
           }
         : null;
@@ -125,10 +134,10 @@ Page({
     const { value } = e.currentTarget.dataset;
     const { followup } = this.data;
     if (!followup) return;
-    const payload =
-      followup.kind === 'duration'
-        ? { sessionId: followup.sessionId, durationMinutes: Number(value) }
-        : { sessionId: followup.sessionId, start: value };
+    const payload = { sessionId: followup.sessionId };
+    if (followup.field === 'duration') payload.durationMinutes = Number(value);
+    else if (followup.field === 'headcount') payload.headcount = Number(value);
+    else payload.start = value;
     this.runAI(payload);
   },
 

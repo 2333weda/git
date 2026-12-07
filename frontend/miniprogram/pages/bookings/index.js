@@ -15,14 +15,16 @@ Page({
     loading: false,
     filter: '',
     statusText: STATUS_TEXT,
+    error: '',
   },
 
   async onShow() {
+    this.setData({ loading: true, error: '' });
     try {
       await api.login();
       await this.load();
     } catch (err) {
-      wx.showToast({ title: err.message, icon: 'none' });
+      this.setData({ loading: false, error: err.message || '登录失败，请检查网络' });
     }
   },
 
@@ -32,7 +34,7 @@ Page({
   },
 
   async load() {
-    this.setData({ loading: true });
+    this.setData({ loading: true, error: '' });
     try {
       const data = await api.request('/bookings', { data: { status: this.data.filter } });
       this.setData({
@@ -43,10 +45,14 @@ Page({
         })),
       });
     } catch (err) {
-      wx.showToast({ title: err.message, icon: 'none' });
+      this.setData({ error: err.message || '网络异常，请稍后重试' });
     } finally {
       this.setData({ loading: false });
     }
+  },
+
+  retryLoad() {
+    this.load();
   },
 
   goCheckin(e) {

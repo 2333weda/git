@@ -11,6 +11,7 @@ const findSchema = z
     query: z.string().min(1).max(200).optional(),
     sessionId: z.number().int().positive().optional(),
     start: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+    headcount: z.number().int().min(1).max(100).optional(),
     durationMinutes: z.number().int().min(30).max(480).optional(),
   })
   .refine((d) => d.query || d.sessionId, { message: 'query 或 sessionId 至少提供一个' });

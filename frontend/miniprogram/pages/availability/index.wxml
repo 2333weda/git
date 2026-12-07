@@ -22,6 +22,12 @@
   </view>
 
   <!-- 追问：缺时间或时长时不让用户卡住 -->
+  <view wx:if="{{error}}" class="card error-card">
+    <view class="card-title">加载失败</view>
+    <view class="muted">{{error}}</view>
+    <view class="btn" style="margin-top: 20rpx;" bindtap="retryLoad">重新加载</view>
+  </view>
+
   <view wx:if="{{followup}}" class="card followup">
     <view class="card-title">{{followup.question}}</view>
     <view class="chips">
@@ -68,7 +74,8 @@
       </view>
       <view class="tag free">空档 {{item.free_count}}</view>
     </view>
-    <view wx:if="{{!venues.length}}" class="empty">当天没有可预约的场地</view>
+    <view wx:if="{{loading && !venues.length}}" class="empty">加载中…</view>
+    <view wx:elif="{{!venues.length}}" class="empty">当天没有可预约的场地</view>
   </view>
 
   <view wx:if="{{slots.length}}" class="card">

@@ -1,4 +1,6 @@
-const { BASE } = require('./config');
+const BASE = 'http://192.168.0.100:3000/api/v1';
+// 真机预览时把上面的 IP 改成电脑局域网地址（ipconfig 查看），并保证手机与电脑同一 Wi-Fi。
+// 公网部署后改成 https://你的域名/api/v1
 
 function request(path, options = {}) {
   const { method = 'GET', data, auth = true } = options;
@@ -12,6 +14,7 @@ function request(path, options = {}) {
       method,
       data,
       header,
+      timeout: 8000,
       success(res) {
         const body = res.data || {};
         if (res.statusCode >= 200 && res.statusCode < 300) {
@@ -25,7 +28,8 @@ function request(path, options = {}) {
         reject(err);
       },
       fail(e) {
-        reject(new Error(e.errMsg || '网络错误'));
+        const msg = e.errMsg && e.errMsg.indexOf('timeout') >= 0 ? '请求超时，请检查手机与电脑是否同一 Wi-Fi' : (e.errMsg || '网络错误');
+        reject(new Error(msg));
       },
     });
   });

@@ -1,25 +1,41 @@
 <view class="container">
-  <view class="card score-card">
-    <view class="muted">我的信用分</view>
-    <view class="score">{{credit.credit_score}}</view>
-    <view class="muted">90 天内爽约 {{credit.no_show_count_90d}} 次 · 距停权还差 {{credit.remaining_before_suspend}} 次</view>
-    <view wx:if="{{credit.suspended_until}}" class="warn">已暂停预约至 {{credit.suspended_until}}</view>
+  <view wx:if="{{error}}" class="card error-card">
+    <view class="card-title">加载失败</view>
+    <view class="muted">{{error}}</view>
+    <view class="btn" style="margin-top: 20rpx;" bindtap="retry">重新加载</view>
   </view>
 
-  <view class="card">
-    <view class="card-title">规则</view>
-    <view class="muted">初始 100 分，每次爽约扣 {{credit.rule.penalty}} 分；90 天内满 {{credit.rule.threshold}} 次停权 {{credit.rule.suspend_days}} 天。申诉成立可回滚一次。</view>
-  </view>
+  <block wx:elif="{{loading && !credit}}">
+    <view class="card"><view class="empty">加载中…</view></view>
+  </block>
 
-  <view class="card">
-    <view class="card-title">扣分明细</view>
-    <view wx:for="{{records}}" wx:key="id" class="record">
-      <view>
-        <view>{{item.reason === 'NO_SHOW' ? '爽约扣分' : item.reason === 'APPEAL_ROLLBACK' ? '申诉回滚' : '人工调整'}}</view>
-        <view class="muted">{{item.created_at}}</view>
+  <block wx:else>
+    <view class="card score-card">
+      <view class="muted">我的信用分</view>
+      <view class="score">{{credit ? credit.credit_score : '—'}}</view>
+      <view class="muted">
+        90 天内爽约 {{credit ? credit.no_show_count_90d : 0}} 次 · 距停权还差 {{credit ? credit.remaining_before_suspend : '—'}} 次
       </view>
-      <view class="delta {{item.delta > 0 ? 'up' : 'down'}}">{{item.delta > 0 ? '+' : ''}}{{item.delta}}</view>
+      <view wx:if="{{credit && credit.suspended_until}}" class="warn">已暂停预约至 {{credit.suspended_until}}</view>
     </view>
-    <view wx:if="{{!records.length}}" class="empty">暂无扣分记录，继续保持</view>
-  </view>
+
+    <view class="card">
+      <view class="card-title">规则</view>
+      <view class="muted">
+        初始 100 分，每次爽约扣 {{credit ? credit.rule.penalty : 10}} 分；90 天内满 {{credit ? credit.rule.threshold : 3}} 次停权 {{credit ? credit.rule.suspend_days : 7}} 天。申诉成立可回滚一次。
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">扣分明细</view>
+      <view wx:for="{{records}}" wx:key="id" class="record">
+        <view>
+          <view>{{item.reason === 'NO_SHOW' ? '爽约扣分' : item.reason === 'APPEAL_ROLLBACK' ? '申诉回滚' : '人工调整'}}</view>
+          <view class="muted">{{item.created_at}}</view>
+        </view>
+        <view class="delta {{item.delta > 0 ? 'up' : 'down'}}">{{item.delta > 0 ? '+' : ''}}{{item.delta}}</view>
+      </view>
+      <view wx:if="{{!records.length}}" class="empty">暂无扣分记录，继续保持</view>
+    </view>
+  </block>
 </view>
