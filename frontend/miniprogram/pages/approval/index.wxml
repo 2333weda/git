@@ -1,0 +1,48 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">申请特殊预约</view>
+    <view class="muted">用于超过 4 小时、补偿或跨场地借用。提交后由场地管理员/学院管理员审批，通过后自动生成预约。</view>
+
+    <view class="field">
+      <text>场地</text>
+      <text>{{name || '跨场地（由管理员指定）'}}</text>
+    </view>
+
+    <view class="field">
+      <text>日期</text>
+      <picker mode="date" start="{{minDate}}" end="{{maxDate}}" value="{{date}}" bindchange="onDate">
+        <view class="tag">{{date}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text>开始时间</text>
+      <picker mode="time" value="{{start}}" bindchange="onStart">
+        <view class="tag">{{start}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text>结束时间</text>
+      <picker mode="time" value="{{end}}" bindchange="onEnd">
+        <view class="tag">{{end}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text>类型</text>
+      <picker mode="selector" range="{{types}}" range-key="label" value="{{typeIndex}}" bindchange="onType">
+        <view class="tag">{{types[typeIndex].label}}</view>
+      </picker>
+    </view>
+
+    <view class="field column">
+      <text>申请理由（必填，200 字以内）</text>
+      <textarea class="reason" maxlength="200" placeholder="例如：课程设计小组集中评审，需要连续 5 小时" bindinput="onReason" value="{{reason}}" />
+    </view>
+
+    <view wx:if="{{error}}" class="muted" style="color: #b91c1c;">{{error}}</view>
+  </view>
+
+  <view class="btn" bindtap="submit" disabled="{{loading}}">{{loading ? '提交中…' : '提交申请'}}</view>
+</view>

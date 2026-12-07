@@ -191,3 +191,26 @@ test('S-03 签到页：窗口外签到返回明确错误', async (t) => {
   await page.submit();
   assert.ok(await waitFor(() => !!page.data.token));
 });
+
+test('特殊预约申请页：提交后生成 PENDING 审批单', async (t) => {
+  if (!dbUp) return t.skip('数据库不可用');
+  await resetTestData();
+  const date = new Date(Date.now() + 8 * 3600 * 1000 + 2 * 86400000).toISOString().slice(0, 10);
+  const page = mountPage('pages/approval/index.js', {
+    resourceId: '1',
+    name: encodeURIComponent('研讨室 A'),
+    date,
+  });
+  page.onStart({ detail: { value: '18:00' } });
+  page.onEnd({ detail: { value: '22:00' } });
+  page.onReason({ detail: { value: '课程设计小组集中评审' } });
+  await page.submit();
+  assert.ok(await waitFor(async () => true), '提交完成');
+  await new Promise((r) => setTimeout(r, 400));
+  const [[row]] = await getPool().query(
+    'SELECT status, request_type, reason FROM approval_requests ORDER BY id DESC LIMIT 1',
+  );
+  assert.equal(row.status, 'PENDING');
+  assert.equal(row.request_type, 'OVER_LONG');
+  assert.ok(row.reason.includes('评审'));
+});

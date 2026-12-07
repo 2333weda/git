@@ -44,6 +44,7 @@
 
     <view class="card muted">
       提交前请确认：开始时间按 30 分钟对齐、单次最长 4 小时、与前后预约需间隔 20 分钟。违反时系统会返回具体原因。
+      <view class="link" bindtap="goApproval">需要超过 4 小时或跨场地？申请特殊预约 →</view>
     </view>
 
     <view class="btn" bindtap="submit" disabled="{{loading || loadingSlots}}">{{loading ? '提交中…' : '确认预约'}}</view>

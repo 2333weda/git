@@ -89,6 +89,15 @@ Page({
     });
   },
 
+  goApproval() {
+    wx.navigateTo({
+      url:
+        `/pages/approval/index?resourceId=${this.data.resourceId}` +
+        `&name=${encodeURIComponent(this.data.name)}` +
+        `&date=${this.data.date}`,
+    });
+  },
+
   onHeadcount(e) {
     this.setData({
       headcount: Math.max(1, Math.min(20, this.data.headcount + Number(e.currentTarget.dataset.delta))),

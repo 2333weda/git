@@ -5,6 +5,7 @@
     "pages/credit/index",
     "pages/booking/index",
     "pages/checkin/index",
+    "pages/approval/index",
     "pages/appeal/index"
   ],
   "window": {
