@@ -1,4 +1,4 @@
-const BASE = 'http://192.168.0.100:3000/api/v1';
+const BASE = 'http://193.112.210.172/api/v1';
 // 真机预览时把上面的 IP 改成电脑局域网地址（ipconfig 查看），并保证手机与电脑同一 Wi-Fi。
 // 公网部署后改成 https://你的域名/api/v1
 

@@ -84,7 +84,8 @@ async function wxLogin(code) {
   if (!raw) throw AppError.validation([{ path: 'code', message: 'code 不能为空' }]);
 
   if (raw.startsWith('dev:')) {
-    if (isProd) throw new AppError('UNAUTHENTICATED');
+    // 生产环境默认关闭；演示环境可显式开启 ALLOW_DEV_LOGIN=true
+    if (isProd && process.env.ALLOW_DEV_LOGIN !== 'true') throw new AppError('UNAUTHENTICATED');
     const user = await findById(Number(raw.slice(4)));
     if (!user) throw new AppError('UNAUTHENTICATED', '开发账号不存在');
     if (user.status !== 'ACTIVE') throw new AppError('TOKEN_DISABLED');

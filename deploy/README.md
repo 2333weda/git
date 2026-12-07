@@ -22,6 +22,18 @@ sudo apt install -y nodejs
 sudo npm i -g pm2
 ```
 
+## 1.5 一键部署（推荐）
+
+```bash
+# 服务器上（Ubuntu 22.04+）：
+sudo apt-get install -y nodejs npm        # 若源里 Node >= 20
+git clone <仓库地址> /opt/zhiyue
+cd /opt/zhiyue
+sudo bash deploy/install-ubuntu.sh
+```
+
+脚本会完成：装 Nginx/MySQL → 建库建账号 → 导入 schema/seed/seed-demo → 后端 PM2 常驻 → 管理后台打包 → Nginx 反代（无域名方案，IP 直接访问）。
+
 ## 2. 部署后端
 
 ```bash
