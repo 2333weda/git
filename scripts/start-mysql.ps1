@@ -4,6 +4,9 @@ $root = Split-Path $PSScriptRoot -Parent
 $base = Join-Path $root '.mysql\mysql-8.0.28-winx64'
 $data = Join-Path $root '.mysql\data'
 $mysqld = Join-Path $base 'bin\mysqld.exe'
+$logFile = Join-Path $root '.mysql\mysqld-console.log'
+$tmpDir = Join-Path $root '.mysql\tmp'
+if (-not (Test-Path $tmpDir)) { New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null }
 
 if (-not (Test-Path $mysqld)) {
     Write-Host "找不到 MySQL：$mysqld" -ForegroundColor Red
@@ -30,6 +33,14 @@ if ($running) {
     exit 0
 }
 
+# 清理上次异常退出可能残留的进程（例如被强杀后数据目录仍被占用）
+$stale = Get-Process mysqld -ErrorAction SilentlyContinue
+if ($stale) {
+    Write-Host "检测到残留的 mysqld 进程，正在结束..." -ForegroundColor Yellow
+    $stale | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+}
+
 Write-Host "正在启动 MySQL..." -ForegroundColor Cyan
 Start-Process -FilePath $mysqld -ArgumentList @(
     "--basedir=$base",
@@ -37,7 +48,8 @@ Start-Process -FilePath $mysqld -ArgumentList @(
     "--port=3307",
     "--bind-address=127.0.0.1",
     "--mysqlx=0",
-    "--console"
+    "--tmpdir=$tmpDir",
+    "--log-error=$logFile"
 ) -WindowStyle Hidden
 
 for ($i = 1; $i -le 30; $i++) {
@@ -60,6 +72,11 @@ for ($i = 1; $i -le 30; $i++) {
     }
 }
 
-Write-Host "启动超时，请检查 .mysql\data 目录是否完整。" -ForegroundColor Red
+Write-Host "启动超时，最近日志：" -ForegroundColor Red
+if (Test-Path $logFile) {
+    Get-Content $logFile -Tail 20 | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkYellow }
+} else {
+    Write-Host "  （没有生成日志，可能是权限问题或端口被占用）" -ForegroundColor DarkYellow
+}
 Read-Host "按回车退出"
 exit 1
