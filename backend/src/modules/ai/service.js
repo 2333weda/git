@@ -55,7 +55,7 @@ function reasonFor(venue, freeCount, parsed) {
 
 async function loadSession(userId, sessionId) {
   const [rows] = await getPool().query(
-    'SELECT id, parsed FROM ai_find_sessions WHERE id = ? AND user_id = ? AND deleted_at IS NULL LIMIT 1',
+    'SELECT id, parsed, source FROM ai_find_sessions WHERE id = ? AND user_id = ? AND deleted_at IS NULL LIMIT 1',
     [sessionId, userId],
   );
   return rows[0] || null;
@@ -80,6 +80,7 @@ async function findSlot(userId, input = {}) {
     if (!session) throw AppError.notFound('AI 会话');
     parsed = typeof session.parsed === 'string' ? JSON.parse(session.parsed) : session.parsed;
     sessionId = session.id;
+    source = session.source || 'rule';
   } else {
     if (!query) throw AppError.validation([{ path: 'query', message: '请输入想找的场地描述' }]);
 
@@ -99,8 +100,8 @@ async function findSlot(userId, input = {}) {
     }
 
     const [ins] = await getPool().query(
-      'INSERT INTO ai_find_sessions (user_id, raw_query, parsed) VALUES (?, ?, ?)',
-      [userId, query.slice(0, 200), JSON.stringify(parsed)],
+      'INSERT INTO ai_find_sessions (user_id, raw_query, parsed, source) VALUES (?, ?, ?, ?)',
+      [userId, query.slice(0, 200), JSON.stringify(parsed), source],
     );
     sessionId = ins.insertId;
   }
@@ -136,12 +137,28 @@ async function findSlot(userId, input = {}) {
     ]);
   }
 
-  const overview = await availability.getAvailability({
-    date: parsed.date,
-    venue_type: parsed.venue_type || undefined,
-    building: parsed.building || undefined,
-    headcount: parsed.headcount || undefined,
-  });
+  let overview;
+  try {
+    overview = await availability.getAvailability({
+      date: parsed.date,
+      venue_type: parsed.venue_type || undefined,
+      building: parsed.building || undefined,
+      headcount: parsed.headcount || undefined,
+    });
+  } catch (err) {
+    if (err.code === 'NOT_FOUND') {
+      return {
+        session_id: sessionId,
+        source,
+        needs_followup: false,
+        parsed,
+        candidates: [],
+        venues: [],
+        message: '没有符合条件的场地，试试换个时间或场地类型',
+      };
+    }
+    throw err;
+  }
 
   const candidates = [];
   for (const venue of overview.venues.slice(0, 6)) {

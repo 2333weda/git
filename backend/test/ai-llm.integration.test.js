@@ -51,6 +51,11 @@ after(async () => {
   delete process.env.LLM_BASE_URL;
 });
 
+function tomorrow() {
+  const shifted = new Date(Date.now() + 8 * 3600 * 1000 + 86400000);
+  return shifted.toISOString().slice(0, 10);
+}
+
 function useLLM(handler) {
   process.env.LLM_API_KEY = 'test-key';
   process.env.LLM_BASE_URL = `http://127.0.0.1:${stubPort}`;
@@ -79,7 +84,7 @@ test('未配置密钥时降级为规则解析，并返回 3 个以内候选', as
 test('LLM 缺少时长时追问，补充后给出候选', async (t) => {
   if (!dbUp) return t.skip('数据库不可用');
   await resetTestData();
-  useLLM(() => llmReply({ date: '2026-12-07', start: '15:00', headcount: 2, venue_type: 'SEMINAR' }));
+  useLLM(() => llmReply({ date: tomorrow(), start: '15:00', headcount: 2, venue_type: 'SEMINAR' }));
 
   const first = await aiService.findSlot(1, { query: '明天下午三点两人研讨室' });
   assert.equal(first.source, 'llm');
@@ -108,7 +113,7 @@ test('LLM 超时或返回非法 JSON 时降级为规则解析', async (t) => {
 test('LLM 说 15:00 但可用性仍由 SQL 决定：被占时段不出现在候选里', async (t) => {
   if (!dbUp) return t.skip('数据库不可用');
   await resetTestData();
-  useLLM(() => llmReply({ date: '2026-12-07', start: '15:00', end: '16:00', headcount: 1, venue_type: 'SEMINAR' }));
+  useLLM(() => llmReply({ date: tomorrow(), start: '15:00', end: '16:00', headcount: 1, venue_type: 'SEMINAR' }));
 
   // 先占掉研讨室 A 的 15:00—16:00
   const bookingService = require('../src/modules/booking/service');

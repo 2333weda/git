@@ -336,6 +336,7 @@ CREATE TABLE ai_find_sessions (
   user_id         BIGINT UNSIGNED NOT NULL,
   raw_query       VARCHAR(200)    NOT NULL,
   parsed          JSON            NULL COMMENT '解析出的四个槽位：日期/楼栋/时段/人数',
+  source          VARCHAR(8)      NOT NULL DEFAULT 'rule' COMMENT 'llm=大模型解析，rule=规则兜底',
   created_at      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   deleted_at      DATETIME        NULL,
   PRIMARY KEY (id),

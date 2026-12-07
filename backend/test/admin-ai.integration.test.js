@@ -52,7 +52,14 @@ test('AI 解析中文自然语言（规则兜底）', () => {
 test('AI 找位返回场地与空闲时段，并写入会话记录', async (t) => {
   if (!dbUp) return t.skip('数据库不可用');
   await resetTestData();
-  const res = await aiService.findSlot(1, { query: '明天下午三点两人研讨室' });
+  const savedKey = process.env.LLM_API_KEY;
+  delete process.env.LLM_API_KEY; // 该用例验证规则兜底，临时关闭真实模型
+  let res;
+  try {
+    res = await aiService.findSlot(1, { query: '明天下午三点两人研讨室' });
+  } finally {
+    if (savedKey) process.env.LLM_API_KEY = savedKey;
+  }
   assert.ok(res.session_id > 0);
   assert.equal(res.parsed.start, '15:00');
   assert.equal(res.parsed.headcount, 2);
