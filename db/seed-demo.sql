@@ -7,7 +7,8 @@ USE zhiyue;
 -- 1) 两个场地（若已存在则更新）
 INSERT INTO resources (id, code, name, building, venue_type, capacity, equipment, open_hour, close_hour, status) VALUES
   (1, 'A-201', '研讨室 A', '教学楼 A', 'SEMINAR', 6, JSON_ARRAY('投影','白板','电源'), '08:00:00', '22:00:00', 'ACTIVE'),
-  (2, 'B-101', '球场 B', '体育馆', 'COURT', 20, JSON_ARRAY('照明'), '08:00:00', '22:00:00', 'ACTIVE')
+  (2, 'B-101', '球场 B', '体育馆', 'COURT', 20, JSON_ARRAY('照明'), '08:00:00', '22:00:00', 'ACTIVE'),
+  (3, 'C-301', '琴房 C', '艺术楼', 'PIANO', 1, JSON_ARRAY('钢琴','隔音'), '09:00:00', '21:00:00', 'ACTIVE')
 ON DUPLICATE KEY UPDATE name = VALUES(name), status = 'ACTIVE';
 
 -- 2) 5 条开放时段规则（工作日 3 段 + 周末 2 段）

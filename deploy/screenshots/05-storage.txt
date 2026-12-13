@@ -1,0 +1,9 @@
+﻿POST /api/v1/files/upload
+  -> {"key":"91038fb9e3a57f14adaeac125bde9090.png","url":"http://193.112.210.172/oss/buckets/zhiyue/91038fb9e3a57f14adaeac125bde9090.png","size":68,"storage":"minio"}
+
+GET 
+http://193.112.210.172/oss/buckets/zhiyue/91038fb9e3a57f14adaeac125bde9090.png
+  -> HTTP 200  image/png  68 bytes
+
+存储：SeaweedFS（S3 兼容，部署在云服务器 /var/lib/seaweedfs）
+数据库只存对象 key，不存二进制

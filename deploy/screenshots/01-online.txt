@@ -1,0 +1,6 @@
+﻿GET /                 -> HTTP 200  (409 bytes)
+GET /healthz          -> HTTP 200  {"data":{"status":"ok","uptime":1428}}
+GET /readyz           -> HTTP 200  {"data":{"status":"ready","db":"ok"}}
+
+管理后台：http://193.112.210.172
+健康检查：http://193.112.210.172/healthz
