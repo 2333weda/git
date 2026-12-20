@@ -1,8 +1,3 @@
-﻿-- MySQL dump 10.13  Distrib 8.4.13, for Linux (x86_64)
---
--- Host: localhost    Database: zhiyue
--- ------------------------------------------------------
--- Server version	8.4.13-0ubuntu0.26.04.2
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -14,11 +9,6 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Table structure for table `ai_find_sessions`
---
-
 DROP TABLE IF EXISTS `ai_find_sessions`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -36,20 +26,10 @@ CREATE TABLE `ai_find_sessions` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='AI 找位会话';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `ai_find_sessions`
---
-
 LOCK TABLES `ai_find_sessions` WRITE;
 /*!40000 ALTER TABLE `ai_find_sessions` DISABLE KEYS */;
-INSERT INTO `ai_find_sessions` VALUES (1,1,'明天下午三点两个人用两小时找个研讨室','{\"end\": \"17:00\", \"date\": \"2026-12-08\", \"start\": \"15:00\", \"building\": null, \"headcount\": 2, \"venue_type\": \"SEMINAR\"}','llm','2026-12-07 10:31:37',NULL),(2,1,'明天下午三点两人研讨室','{\"end\": null, \"date\": \"2026-12-08\", \"start\": \"15:00\", \"building\": null, \"headcount\": 2, \"venue_type\": \"SEMINAR\"}','llm','2026-12-07 10:51:52',NULL),(3,1,'明天下午三点两人研讨室','{\"end\": null, \"date\": \"2026-12-08\", \"start\": \"15:00\", \"building\": null, \"headcount\": 2, \"venue_type\": \"SEMINAR\"}','llm','2026-12-07 10:52:02',NULL);
 /*!40000 ALTER TABLE `ai_find_sessions` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `appeals`
---
-
 DROP TABLE IF EXISTS `appeals`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -75,19 +55,10 @@ CREATE TABLE `appeals` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='申诉';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `appeals`
---
-
 LOCK TABLES `appeals` WRITE;
 /*!40000 ALTER TABLE `appeals` DISABLE KEYS */;
 /*!40000 ALTER TABLE `appeals` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `approval_requests`
---
-
 DROP TABLE IF EXISTS `approval_requests`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -119,20 +90,10 @@ CREATE TABLE `approval_requests` (
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='特殊预约审批';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `approval_requests`
---
-
 LOCK TABLES `approval_requests` WRITE;
 /*!40000 ALTER TABLE `approval_requests` DISABLE KEYS */;
-INSERT INTO `approval_requests` VALUES (1,1,1,'2026-12-09 18:00:00','2026-12-09 22:00:00','OVER_LONG','课程设计小组集中评审','PENDING',NULL,NULL,NULL,NULL,'2026-12-07 10:51:56'),(2,1,1,'2026-12-09 18:00:00','2026-12-09 22:00:00','OVER_LONG','课程设计小组集中评审','PENDING',NULL,NULL,NULL,NULL,'2026-12-07 10:52:05');
 /*!40000 ALTER TABLE `approval_requests` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `booking_slots`
---
-
 DROP TABLE IF EXISTS `booking_slots`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -147,22 +108,15 @@ CREATE TABLE `booking_slots` (
   KEY `idx_slots_booking` (`booking_id`),
   CONSTRAINT `fk_slots_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_slots_resource` FOREIGN KEY (`resource_id`) REFERENCES `resources` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='时隙占位';
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='时隙占位';
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `booking_slots`
---
 
 LOCK TABLES `booking_slots` WRITE;
 /*!40000 ALTER TABLE `booking_slots` DISABLE KEYS */;
+INSERT INTO `booking_slots` VALUES (19,1,'2026-12-21 08:00:00',51,'2026-12-20 22:40:11');
+INSERT INTO `booking_slots` VALUES (21,1,'2026-12-21 08:30:00',51,'2026-12-20 22:40:11');
 /*!40000 ALTER TABLE `booking_slots` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `bookings`
---
-
 DROP TABLE IF EXISTS `bookings`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -193,23 +147,23 @@ CREATE TABLE `bookings` (
   CONSTRAINT `fk_bookings_resource` FOREIGN KEY (`resource_id`) REFERENCES `resources` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `chk_bookings_range` CHECK ((`end_at` > `start_at`))
-) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='预约单';
+) ENGINE=InnoDB AUTO_INCREMENT=52 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='预约单';
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `bookings`
---
 
 LOCK TABLES `bookings` WRITE;
 /*!40000 ALTER TABLE `bookings` DISABLE KEYS */;
-INSERT INTO `bookings` VALUES (12,'ZYDEMO0001',1,1,'2026-12-04 09:00:00','2026-12-04 10:00:00',3,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-04 09:00:00','2026-12-04 10:00:00',NULL,'2026-12-04 14:43:28','2026-12-13 14:43:28'),(13,'ZYDEMO0002',2,1,'2026-12-05 14:00:00','2026-12-05 16:00:00',2,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-05 14:00:00','2026-12-05 16:00:00',NULL,'2026-12-05 14:43:28','2026-12-13 14:43:28'),(14,'ZYDEMO0003',1,2,'2026-12-06 18:00:00','2026-12-06 19:00:00',6,NULL,'NO_SHOW','SELF',NULL,NULL,NULL,NULL,NULL,'2026-12-06 18:15:00','2026-12-06 14:43:28','2026-12-13 14:43:28'),(15,'ZYDEMO0004',2,2,'2026-12-07 10:00:00','2026-12-07 12:00:00',8,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-07 10:00:00','2026-12-07 12:00:00',NULL,'2026-12-07 14:43:28','2026-12-13 14:43:28'),(16,'ZYDEMO0005',1,1,'2026-12-08 15:00:00','2026-12-08 17:00:00',4,NULL,'CANCELLED','SELF',NULL,NULL,'2026-12-08 12:00:00',NULL,NULL,NULL,'2026-12-08 14:43:28','2026-12-13 14:43:28'),(17,'ZYDEMO0006',2,1,'2026-12-09 09:00:00','2026-12-09 10:00:00',2,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-09 09:00:00','2026-12-09 10:00:00',NULL,'2026-12-09 14:43:28','2026-12-13 14:43:28'),(18,'ZYDEMO0007',1,2,'2026-12-10 16:00:00','2026-12-10 17:00:00',5,NULL,'NO_SHOW','SELF',NULL,NULL,NULL,NULL,NULL,'2026-12-10 16:15:00','2026-12-10 14:43:28','2026-12-13 14:43:28'),(19,'ZYDEMO0008',2,1,'2026-12-11 13:00:00','2026-12-11 15:00:00',3,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-11 13:00:00','2026-12-11 15:00:00',NULL,'2026-12-11 14:43:28','2026-12-13 14:43:28'),(20,'ZYDEMO0009',1,1,'2026-12-13 20:00:00','2026-12-13 21:00:00',2,NULL,'NO_SHOW','SELF',NULL,NULL,NULL,NULL,NULL,'2026-12-13 20:15:01','2026-12-13 14:43:28','2026-12-13 20:15:00'),(21,'ZYDEMO0010',2,2,'2026-12-14 10:00:00','2026-12-14 11:00:00',4,NULL,'NO_SHOW','SELF',NULL,NULL,NULL,NULL,NULL,'2026-12-14 10:15:01','2026-12-13 14:43:28','2026-12-14 10:15:00');
+INSERT INTO `bookings` VALUES (42,'ZYDEMO0001',1,1,'2026-12-11 09:00:00','2026-12-11 10:00:00',3,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-11 09:00:00','2026-12-11 10:00:00',NULL,'2026-12-11 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (43,'ZYDEMO0002',2,1,'2026-12-12 14:00:00','2026-12-12 16:00:00',2,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-12 14:00:00','2026-12-12 16:00:00',NULL,'2026-12-12 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (44,'ZYDEMO0003',1,2,'2026-12-13 18:00:00','2026-12-13 19:00:00',6,NULL,'NO_SHOW','SELF',NULL,NULL,NULL,NULL,NULL,'2026-12-13 18:15:00','2026-12-13 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (45,'ZYDEMO0004',2,2,'2026-12-14 10:00:00','2026-12-14 12:00:00',8,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-14 10:00:00','2026-12-14 12:00:00',NULL,'2026-12-14 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (46,'ZYDEMO0005',1,1,'2026-12-15 15:00:00','2026-12-15 17:00:00',4,NULL,'CANCELLED','SELF',NULL,NULL,'2026-12-15 12:00:00',NULL,NULL,NULL,'2026-12-15 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (47,'ZYDEMO0006',2,1,'2026-12-16 09:00:00','2026-12-16 10:00:00',2,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-16 09:00:00','2026-12-16 10:00:00',NULL,'2026-12-16 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (48,'ZYDEMO0007',1,2,'2026-12-17 16:00:00','2026-12-17 17:00:00',5,NULL,'NO_SHOW','SELF',NULL,NULL,NULL,NULL,NULL,'2026-12-17 16:15:00','2026-12-17 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (49,'ZYDEMO0008',2,1,'2026-12-18 13:00:00','2026-12-18 15:00:00',3,NULL,'COMPLETED','SELF',NULL,NULL,NULL,'2026-12-18 13:00:00','2026-12-18 15:00:00',NULL,'2026-12-18 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (50,'ZYDEMO0009',1,1,'2026-12-20 20:00:00','2026-12-20 21:00:00',2,NULL,'NO_SHOW','SELF',NULL,NULL,NULL,NULL,NULL,'2026-12-20 22:40:12','2026-12-20 22:40:11','2026-12-20 22:40:11');
+INSERT INTO `bookings` VALUES (51,'ZYDEMO0010',1,1,'2026-12-21 08:00:00','2026-12-21 09:00:00',2,NULL,'PENDING','SELF',NULL,NULL,NULL,NULL,NULL,NULL,'2026-12-20 22:40:11','2026-12-20 22:40:11');
 /*!40000 ALTER TABLE `bookings` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `checkins`
---
-
 DROP TABLE IF EXISTS `checkins`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -228,19 +182,10 @@ CREATE TABLE `checkins` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='签到记录';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `checkins`
---
-
 LOCK TABLES `checkins` WRITE;
 /*!40000 ALTER TABLE `checkins` DISABLE KEYS */;
 /*!40000 ALTER TABLE `checkins` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `credit_records`
---
-
 DROP TABLE IF EXISTS `credit_records`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -258,23 +203,14 @@ CREATE TABLE `credit_records` (
   KEY `fk_credit_booking` (`booking_id`),
   CONSTRAINT `fk_credit_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_credit_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='信用分明细';
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='信用分明细';
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `credit_records`
---
 
 LOCK TABLES `credit_records` WRITE;
 /*!40000 ALTER TABLE `credit_records` DISABLE KEYS */;
-INSERT INTO `credit_records` VALUES (1,1,NULL,-10,90,'NO_SHOW','超时未签到自动扣分','2026-12-07 20:15:00'),(2,2,NULL,-10,90,'NO_SHOW','超时未签到自动扣分','2026-12-08 10:15:00'),(3,1,NULL,-10,80,'NO_SHOW','超时未签到自动扣分','2026-12-08 15:15:00'),(4,1,20,-10,70,'NO_SHOW','超时未签到自动扣分','2026-12-13 20:15:00'),(5,2,21,-10,80,'NO_SHOW','超时未签到自动扣分','2026-12-14 10:15:00');
+INSERT INTO `credit_records` VALUES (8,1,50,-10,90,'NO_SHOW','超时未签到自动扣分','2026-12-20 22:40:11');
 /*!40000 ALTER TABLE `credit_records` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `export_jobs`
---
-
 DROP TABLE IF EXISTS `export_jobs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -293,20 +229,10 @@ CREATE TABLE `export_jobs` (
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='报表导出任务';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `export_jobs`
---
-
 LOCK TABLES `export_jobs` WRITE;
 /*!40000 ALTER TABLE `export_jobs` DISABLE KEYS */;
-INSERT INTO `export_jobs` VALUES (1,4,'NO_SHOW','no_show-1797145564941.csv',2,'2026-12-14 15:06:05',NULL,'2026-12-13 15:06:04');
 /*!40000 ALTER TABLE `export_jobs` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `maintenance_windows`
---
-
 DROP TABLE IF EXISTS `maintenance_windows`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -327,20 +253,24 @@ CREATE TABLE `maintenance_windows` (
 ) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='维护窗口';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `maintenance_windows`
---
-
 LOCK TABLES `maintenance_windows` WRITE;
 /*!40000 ALTER TABLE `maintenance_windows` DISABLE KEYS */;
-INSERT INTO `maintenance_windows` VALUES (1,1,'2026-12-07 12:00:00','2026-12-07 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(2,1,'2026-12-08 12:00:00','2026-12-08 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(3,1,'2026-12-09 12:00:00','2026-12-09 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(4,1,'2026-12-10 12:00:00','2026-12-10 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(5,1,'2026-12-11 12:00:00','2026-12-11 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(6,1,'2026-12-12 12:00:00','2026-12-12 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(7,1,'2026-12-13 12:00:00','2026-12-13 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(8,1,'2026-12-14 12:00:00','2026-12-14 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(9,1,'2026-12-15 12:00:00','2026-12-15 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(10,1,'2026-12-16 12:00:00','2026-12-16 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(11,1,'2026-12-17 12:00:00','2026-12-17 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(12,1,'2026-12-18 12:00:00','2026-12-18 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(13,1,'2026-12-19 12:00:00','2026-12-19 13:00:00','午间消杀',4,'2026-12-07 10:28:23'),(14,1,'2026-12-20 12:00:00','2026-12-20 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (1,1,'2026-12-07 12:00:00','2026-12-07 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (2,1,'2026-12-08 12:00:00','2026-12-08 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (3,1,'2026-12-09 12:00:00','2026-12-09 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (4,1,'2026-12-10 12:00:00','2026-12-10 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (5,1,'2026-12-11 12:00:00','2026-12-11 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (6,1,'2026-12-12 12:00:00','2026-12-12 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (7,1,'2026-12-13 12:00:00','2026-12-13 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (8,1,'2026-12-14 12:00:00','2026-12-14 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (9,1,'2026-12-15 12:00:00','2026-12-15 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (10,1,'2026-12-16 12:00:00','2026-12-16 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (11,1,'2026-12-17 12:00:00','2026-12-17 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (12,1,'2026-12-18 12:00:00','2026-12-18 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (13,1,'2026-12-19 12:00:00','2026-12-19 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
+INSERT INTO `maintenance_windows` VALUES (14,1,'2026-12-20 12:00:00','2026-12-20 13:00:00','午间消杀',4,'2026-12-07 10:28:23');
 /*!40000 ALTER TABLE `maintenance_windows` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `notifications`
---
-
 DROP TABLE IF EXISTS `notifications`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -356,23 +286,15 @@ CREATE TABLE `notifications` (
   PRIMARY KEY (`id`),
   KEY `idx_notify_user_time` (`user_id`,`created_at`),
   CONSTRAINT `fk_notify_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='通知';
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='通知';
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `notifications`
---
 
 LOCK TABLES `notifications` WRITE;
 /*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
-INSERT INTO `notifications` VALUES (1,1,'BOOKING_OK','预约成功','研讨室 A（12-08T15:00）','{\"booking_id\": 11}',NULL,'2026-12-07 10:51:52'),(2,1,'SUSPENDED','预约功能已暂停','90 天内爽约 3 次，暂停 7 天',NULL,NULL,'2026-12-07 20:15:00'),(3,1,'NO_SHOW','预约已因未签到释放','预约 ZYDEMO0009 超时未签到，信用分 -10',NULL,NULL,'2026-12-07 20:15:00'),(4,2,'NO_SHOW','预约已因未签到释放','预约 ZYDEMO0010 超时未签到，信用分 -10',NULL,NULL,'2026-12-08 10:15:00'),(5,1,'NO_SHOW','预约已因未签到释放','预约 ZY2026120710511336 超时未签到，信用分 -10',NULL,NULL,'2026-12-08 15:15:00'),(6,1,'NO_SHOW','预约已因未签到释放','预约 ZYDEMO0009 超时未签到，信用分 -10',NULL,NULL,'2026-12-13 20:15:00'),(7,2,'NO_SHOW','预约已因未签到释放','预约 ZYDEMO0010 超时未签到，信用分 -10',NULL,NULL,'2026-12-14 10:15:00');
+INSERT INTO `notifications` VALUES (12,1,'SUSPENDED','预约功能已暂停','90 天内爽约 3 次，暂停 7 天',NULL,NULL,'2026-12-20 22:40:11');
+INSERT INTO `notifications` VALUES (13,1,'NO_SHOW','预约已因未签到释放','预约 ZYDEMO0009 超时未签到，信用分 -10',NULL,NULL,'2026-12-20 22:40:11');
 /*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `operation_logs`
---
-
 DROP TABLE IF EXISTS `operation_logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -393,23 +315,21 @@ CREATE TABLE `operation_logs` (
   KEY `idx_logs_actor` (`actor_id`,`created_at`),
   KEY `idx_logs_action` (`action_type`,`created_at`),
   CONSTRAINT `fk_logs_actor` FOREIGN KEY (`actor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='操作日志（只追加）';
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='操作日志（只追加）';
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `operation_logs`
---
 
 LOCK TABLES `operation_logs` WRITE;
 /*!40000 ALTER TABLE `operation_logs` DISABLE KEYS */;
-INSERT INTO `operation_logs` VALUES (1,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','9','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 90}',NULL,'2026-12-07 20:15:00'),(2,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','10','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 90}',NULL,'2026-12-08 10:15:00'),(3,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','11','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 80}',NULL,'2026-12-08 15:15:00'),(4,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','20','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 70}',NULL,'2026-12-13 20:15:00'),(5,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','21','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 80}',NULL,'2026-12-14 10:15:00');
+INSERT INTO `operation_logs` VALUES (1,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','9','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 90}',NULL,'2026-12-07 20:15:00');
+INSERT INTO `operation_logs` VALUES (2,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','10','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 90}',NULL,'2026-12-08 10:15:00');
+INSERT INTO `operation_logs` VALUES (3,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','11','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 80}',NULL,'2026-12-08 15:15:00');
+INSERT INTO `operation_logs` VALUES (4,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','20','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 70}',NULL,'2026-12-13 20:15:00');
+INSERT INTO `operation_logs` VALUES (5,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','21','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 80}',NULL,'2026-12-14 10:15:00');
+INSERT INTO `operation_logs` VALUES (6,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','30','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 90}',NULL,'2026-12-20 22:19:28');
+INSERT INTO `operation_logs` VALUES (7,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','40','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 90}',NULL,'2026-12-20 22:37:29');
+INSERT INTO `operation_logs` VALUES (8,NULL,'SYSTEM',NULL,'BOOKING_NO_SHOW','BOOKING','50','{\"status\": \"PENDING\"}','{\"status\": \"NO_SHOW\", \"credit_score\": 90}',NULL,'2026-12-20 22:40:11');
 /*!40000 ALTER TABLE `operation_logs` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `resource_managers`
---
-
 DROP TABLE IF EXISTS `resource_managers`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -426,20 +346,11 @@ CREATE TABLE `resource_managers` (
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='场地管理员—场地绑定';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `resource_managers`
---
-
 LOCK TABLES `resource_managers` WRITE;
 /*!40000 ALTER TABLE `resource_managers` DISABLE KEYS */;
 INSERT INTO `resource_managers` VALUES (1,1,3,'2026-12-07 10:28:23');
 /*!40000 ALTER TABLE `resource_managers` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `resource_open_templates`
---
-
 DROP TABLE IF EXISTS `resource_open_templates`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -455,23 +366,18 @@ CREATE TABLE `resource_open_templates` (
   CONSTRAINT `fk_rot_resource` FOREIGN KEY (`resource_id`) REFERENCES `resources` (`id`) ON DELETE CASCADE,
   CONSTRAINT `chk_rot_times` CHECK ((`end_time` > `start_time`)),
   CONSTRAINT `chk_rot_weekday` CHECK ((`weekday` between 1 and 7))
-) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='周模板开放时段';
+) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='周模板开放时段';
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `resource_open_templates`
---
 
 LOCK TABLES `resource_open_templates` WRITE;
 /*!40000 ALTER TABLE `resource_open_templates` DISABLE KEYS */;
-INSERT INTO `resource_open_templates` VALUES (20,1,1,'08:00:00','12:00:00','2026-12-13 14:43:28'),(21,1,1,'13:00:00','18:00:00','2026-12-13 14:43:28'),(22,1,1,'19:00:00','22:00:00','2026-12-13 14:43:28'),(23,1,6,'09:00:00','12:00:00','2026-12-13 14:43:28'),(24,1,7,'14:00:00','18:00:00','2026-12-13 14:43:28');
+INSERT INTO `resource_open_templates` VALUES (35,1,1,'08:00:00','12:00:00','2026-12-20 22:40:11');
+INSERT INTO `resource_open_templates` VALUES (36,1,1,'13:00:00','18:00:00','2026-12-20 22:40:11');
+INSERT INTO `resource_open_templates` VALUES (37,1,1,'19:00:00','22:00:00','2026-12-20 22:40:11');
+INSERT INTO `resource_open_templates` VALUES (38,1,6,'09:00:00','12:00:00','2026-12-20 22:40:11');
+INSERT INTO `resource_open_templates` VALUES (39,1,7,'14:00:00','18:00:00','2026-12-20 22:40:11');
 /*!40000 ALTER TABLE `resource_open_templates` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `resources`
---
-
 DROP TABLE IF EXISTS `resources`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -497,20 +403,13 @@ CREATE TABLE `resources` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='场地';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `resources`
---
-
 LOCK TABLES `resources` WRITE;
 /*!40000 ALTER TABLE `resources` DISABLE KEYS */;
-INSERT INTO `resources` VALUES (1,'A-201','研讨室 A','教学楼 A','SEMINAR',6,'[\"投影\", \"白板\", \"电源\"]',NULL,NULL,'08:00:00','22:00:00','ACTIVE','2026-12-07 10:28:23','2026-12-07 10:28:23'),(2,'B-101','球场 B','体育馆','COURT',20,'[\"照明\"]',NULL,NULL,'08:00:00','22:00:00','ACTIVE','2026-12-07 10:28:23','2026-12-07 10:28:23'),(3,'C-301','琴房 C','艺术楼','PIANO',1,'[\"钢琴\", \"隔音\"]',NULL,NULL,'09:00:00','21:00:00','ACTIVE','2026-12-13 14:43:28','2026-12-13 14:43:28');
+INSERT INTO `resources` VALUES (1,'A-201','研讨室 A','教学楼 A','SEMINAR',6,'[\"投影\", \"白板\", \"电源\"]',NULL,NULL,'08:00:00','22:00:00','ACTIVE','2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `resources` VALUES (2,'B-101','球场 B','体育馆','COURT',20,'[\"照明\"]',NULL,NULL,'08:00:00','22:00:00','ACTIVE','2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `resources` VALUES (3,'C-301','琴房 C','艺术楼','PIANO',1,'[\"钢琴\", \"隔音\"]',NULL,NULL,'09:00:00','21:00:00','ACTIVE','2026-12-13 14:43:28','2026-12-13 14:43:28');
 /*!40000 ALTER TABLE `resources` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `rule_configs`
---
-
 DROP TABLE IF EXISTS `rule_configs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -528,20 +427,20 @@ CREATE TABLE `rule_configs` (
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='业务规则参数';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `rule_configs`
---
-
 LOCK TABLES `rule_configs` WRITE;
 /*!40000 ALTER TABLE `rule_configs` DISABLE KEYS */;
-INSERT INTO `rule_configs` VALUES (1,'MIN_SLOT_MINUTES','30',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(2,'MAX_DURATION_MINUTES','240',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(3,'GAP_MINUTES','20',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(4,'BOOKING_WINDOW_DAYS','14',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(5,'NO_SHOW_MINUTES','15',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(6,'SUSPEND_THRESHOLD','3',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(7,'SUSPEND_DAYS','7',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(8,'CREDIT_INIT','100',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(9,'CREDIT_NO_SHOW','-10',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23'),(10,'LOG_RETENTION_DAYS','180',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (1,'MIN_SLOT_MINUTES','30',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (2,'MAX_DURATION_MINUTES','240',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (3,'GAP_MINUTES','20',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (4,'BOOKING_WINDOW_DAYS','14',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (5,'NO_SHOW_MINUTES','15',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (6,'SUSPEND_THRESHOLD','3',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (7,'SUSPEND_DAYS','7',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (8,'CREDIT_INIT','100',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (9,'CREDIT_NO_SHOW','-10',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
+INSERT INTO `rule_configs` VALUES (10,'LOG_RETENTION_DAYS','180',NULL,'2026-12-07 10:28:23','2026-12-07 10:28:23');
 /*!40000 ALTER TABLE `rule_configs` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `suspensions`
---
-
 DROP TABLE IF EXISTS `suspensions`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -561,23 +460,14 @@ CREATE TABLE `suspensions` (
   CONSTRAINT `fk_susp_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_susp_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `chk_susp_range` CHECK ((`end_at` > `start_at`))
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='停权记录';
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='停权记录';
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `suspensions`
---
 
 LOCK TABLES `suspensions` WRITE;
 /*!40000 ALTER TABLE `suspensions` DISABLE KEYS */;
-INSERT INTO `suspensions` VALUES (1,1,NULL,'2026-12-07 20:15:00','2026-12-14 20:15:00','ACTIVE',NULL,'90 天内第 3 次爽约','2026-12-07 20:15:00');
+INSERT INTO `suspensions` VALUES (4,1,50,'2026-12-20 22:40:12','2026-12-27 22:40:12','ACTIVE',NULL,'90 天内第 3 次爽约','2026-12-20 22:40:11');
 /*!40000 ALTER TABLE `suspensions` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `users`
---
-
 DROP TABLE IF EXISTS `users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -603,19 +493,14 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `users`
---
-
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'openid-student-01','S0001','学生甲','甲同学',NULL,'13800001111','$2b$10$YBLeTjxSB0uO0ap0VG8Gx.bMaoKJrVfmnMZd7ORNI4TXP7NCFzSQ.','STUDENT','ACTIVE',70,'2026-12-13 15:06:04','2026-12-07 10:28:23','2026-12-13 20:15:00'),(2,'openid-student-02','S0002','学生乙','乙同学',NULL,'13800002222',NULL,'STUDENT','ACTIVE',80,NULL,'2026-12-07 10:28:23','2026-12-14 10:15:00'),(3,NULL,'M0001','场地管理员甲','管理员甲',NULL,'13900001111','$2b$10$YBLeTjxSB0uO0ap0VG8Gx.bMaoKJrVfmnMZd7ORNI4TXP7NCFzSQ.','MANAGER','ACTIVE',100,'2026-12-13 15:06:04','2026-12-07 10:28:23','2026-12-13 15:06:04'),(4,NULL,'C0001','学院管理员甲','学院管理员',NULL,'13900002222','$2b$10$YBLeTjxSB0uO0ap0VG8Gx.bMaoKJrVfmnMZd7ORNI4TXP7NCFzSQ.','COLLEGE_ADMIN','ACTIVE',100,'2026-12-13 15:06:03','2026-12-07 10:28:23','2026-12-13 15:06:03');
+INSERT INTO `users` VALUES (1,'openid-student-01','S0001','学生甲','甲同学',NULL,'13800001111','$2b$10$YBLeTjxSB0uO0ap0VG8Gx.bMaoKJrVfmnMZd7ORNI4TXP7NCFzSQ.','STUDENT','ACTIVE',90,'2026-12-20 22:38:26','2026-12-07 10:28:23','2026-12-20 22:40:11');
+INSERT INTO `users` VALUES (2,'openid-student-02','S0002','学生乙','乙同学',NULL,'13800002222',NULL,'STUDENT','ACTIVE',100,NULL,'2026-12-07 10:28:23','2026-12-20 22:19:27');
+INSERT INTO `users` VALUES (3,NULL,'M0001','场地管理员甲','管理员甲',NULL,'13900001111','$2b$10$YBLeTjxSB0uO0ap0VG8Gx.bMaoKJrVfmnMZd7ORNI4TXP7NCFzSQ.','MANAGER','ACTIVE',100,'2026-12-20 13:23:08','2026-12-07 10:28:23','2026-12-20 13:23:08');
+INSERT INTO `users` VALUES (4,NULL,'C0001','学院管理员甲','学院管理员',NULL,'13900002222','$2b$10$YBLeTjxSB0uO0ap0VG8Gx.bMaoKJrVfmnMZd7ORNI4TXP7NCFzSQ.','COLLEGE_ADMIN','ACTIVE',100,'2026-12-20 22:38:14','2026-12-07 10:28:23','2026-12-20 22:38:14');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping routines for database 'zhiyue'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -626,4 +511,3 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-20 12:00:52

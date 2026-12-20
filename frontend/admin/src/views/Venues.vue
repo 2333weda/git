@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { api } from '../api';
 import QRCode from 'qrcode';
@@ -23,6 +23,23 @@ const qrToken = ref('');
 const qrSeconds = ref(0);
 const qrVenueName = ref('');
 const currentVenueId = ref(0);
+let qrTimer = null;
+
+function stopQrTimer() {
+  if (qrTimer) {
+    clearInterval(qrTimer);
+    qrTimer = null;
+  }
+}
+
+function startQrTimer(seconds) {
+  stopQrTimer();
+  qrSeconds.value = Math.max(1, Number(seconds) || 60);
+  qrTimer = setInterval(() => {
+    qrSeconds.value -= 1;
+    if (qrSeconds.value <= 0) refreshQr(currentVenueId.value);
+  }, 1000);
+}
 
 // 开放时段（周模板）
 const tplVisible = ref(false);
@@ -149,10 +166,16 @@ async function refreshQr(venueId) {
     qrToken.value = data.venue_token;
     qrSeconds.value = data.expires_in;
     qrDataUrl.value = await QRCode.toDataURL(data.venue_token, { margin: 1, width: 320 });
+    startQrTimer(data.expires_in);
   } catch (err) {
     ElMessage.error(err.message);
   }
 }
+
+watch(qrVisible, (visible) => {
+  if (!visible) stopQrTimer();
+});
+onUnmounted(stopQrTimer);
 
 onMounted(load);
 </script>
