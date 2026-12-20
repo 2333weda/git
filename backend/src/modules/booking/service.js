@@ -82,7 +82,9 @@ async function createBooking(userId, input, ctx = {}) {
     },
   );
 
-  const bookingId = await withTransaction(async (conn) => {
+  let bookingId;
+  try {
+    bookingId = await withTransaction(async (conn) => {
     let id = null;
     for (let attempt = 0; attempt < 5 && id === null; attempt += 1) {
       try {
@@ -119,8 +121,15 @@ async function createBooking(userId, input, ctx = {}) {
       payload: { booking_id: id },
     });
 
-    return id;
-  });
+      return id;
+    });
+  } catch (err) {
+    // 事务内任意位置出现唯一键冲突 / InnoDB 死锁 / 锁等待，都视为并发抢占，返回 409
+    if (['ER_DUP_ENTRY', 'ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes(err.code)) {
+      throw new AppError('SLOT_TAKEN', '该时段刚被他人约走，请重新选择');
+    }
+    throw err;
+  }
 
   return formatBooking(await repo.findBookingById(bookingId), rules);
 }
