@@ -81,18 +81,19 @@
 
   <view wx:if="{{slots.length}}" class="card">
     <view class="card-title">{{selected.name}} · {{date}}</view>
+    <view class="muted" style="font-size: 22rpx;">颜色说明：绿色=可约，红色=已满，黄色=维护，灰色=已过</view>
     <view class="slot-grid">
       <view
         wx:for="{{slots}}"
         wx:key="start"
-        class="slot {{item.state === 'FREE' ? 'ok' : item.state === 'FULL' ? 'bad' : 'maint'}}"
+        class="slot {{item.state === 'FREE' ? 'ok' : item.state === 'FULL' ? 'bad' : item.state === 'MAINTENANCE' ? 'maint' : 'past'}}"
         data-start="{{item.start}}"
         data-end="{{item.end}}"
         data-state="{{item.state}}"
         bindtap="onSlotTap"
       >
         <view>{{item.start}}</view>
-        <view class="slot-state">{{item.state === 'FREE' ? '可约' : item.state === 'FULL' ? '已满' : '维护'}}</view>
+        <view class="slot-state">{{item.state === 'FREE' ? '可约' : item.state === 'FULL' ? '已满' : item.state === 'MAINTENANCE' ? '维护' : '已过'}}</view>
       </view>
     </view>
   </view>

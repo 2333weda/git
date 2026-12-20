@@ -163,6 +163,10 @@ Page({
 
   onSlotTap(e) {
     const { start, state } = e.currentTarget.dataset;
+    if (state === 'PAST') {
+      wx.showToast({ title: '该时段已过，请选择更晚的时段', icon: 'none' });
+      return;
+    }
     if (state !== 'FREE') {
       wx.showToast({ title: state === 'FULL' ? '该时段已被预约' : '该时段场地维护中', icon: 'none' });
       return;

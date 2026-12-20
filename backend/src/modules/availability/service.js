@@ -24,20 +24,24 @@ function formatHM(date) {
 }
 
 /** 生成某场地某日的三态时隙 */
-async function buildSlots(resource, dateStr, { occupied, maintenance, bufferBlocks }, granularity) {
+async function buildSlots(resource, dateStr, { occupied, maintenance, bufferBlocks }, granularity, now = new Date()) {
   const start = dayStart(dateStr);
   const open = new Date(start.getTime() + timeToMinutes(resource.openHour) * MINUTE);
   const close = new Date(start.getTime() + timeToMinutes(resource.closeHour) * MINUTE);
   const step = granularity * MINUTE;
 
   const occupiedSet = new Set(occupied.map((d) => new Date(d).getTime()));
+  const nowMs = new Date(now).getTime();
   const slots = [];
 
   for (let t = open.getTime(); t < close.getTime(); t += step) {
     const s = new Date(t);
     const e = new Date(t + step);
     let state = 'FREE';
-    if (occupiedSet.has(t)) {
+    if (t < nowMs) {
+      // 当天的时隙一旦开始时间已过，就不可再约（真实下单也会被拒绝），前端显示为“已过”
+      state = 'PAST';
+    } else if (occupiedSet.has(t)) {
       state = 'FULL';
     } else if (
       maintenance.some((w) => s < new Date(w.endAt) && e > new Date(w.startAt))
@@ -55,7 +59,7 @@ async function buildSlots(resource, dateStr, { occupied, maintenance, bufferBloc
 }
 
 /** S-01 空档查询：返回场地与当日时隙三态 */
-async function getAvailability(query) {
+async function getAvailability(query, now = new Date()) {
   const rules = await loadRules();
   const dateStr = query.date || new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
   const day = dayStart(dateStr);
@@ -105,7 +109,7 @@ async function getAvailability(query) {
   let detailSlots = null;
   for (const resource of resources) {
     const ctx = byResource.get(resource.id);
-    const slots = await buildSlots(resource, dateStr, ctx, rules.MIN_SLOT_MINUTES);
+    const slots = await buildSlots(resource, dateStr, ctx, rules.MIN_SLOT_MINUTES, now);
     const freeCount = slots.filter((s) => s.state === 'FREE').length;
     venues.push({
       id: resource.id,

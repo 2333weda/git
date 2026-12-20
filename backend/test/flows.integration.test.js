@@ -175,4 +175,12 @@ test('空档查询：维护窗口显示 MAINTENANCE、已约占显示 FULL（S-0
   const full = data.slots.filter((s) => s.state === 'FULL').map((s) => s.start);
   assert.deepEqual(full, ['19:30', '20:00', '20:30', '21:00']);
   assert.equal(data.venues[0].free_count, 22);
+
+  // 当天已经到开始时间的时隙应为 PAST，不能被当作可约（前端置灰显示“已过”）
+  const tzNow = new Date(Date.now() + 8 * 3600 * 1000);
+  const todayStr = tzNow.toISOString().slice(0, 10);
+  const fixedNow = new Date(`${todayStr}T21:10:00+08:00`);
+  const todayData = await availabilityService.getAvailability({ date: todayStr, resource_id: '1' }, fixedNow);
+  assert.equal(todayData.slots.find((s) => s.start === '21:00').state, 'PAST');
+  assert.equal(todayData.slots.find((s) => s.start === '21:30').state, 'FREE');
 });

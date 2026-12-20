@@ -120,6 +120,12 @@ test('S-01 空档查询页：加载场地、选中场地拿到时隙', async (t)
   assert.ok(await waitFor(() => page.data.venues.length >= 1), '应加载到场地');
   assert.ok(page.data.venues[0].free_count >= 0);
 
+  // 固定选明天，避免晚上运行时“今天”的时隙已全部过期
+  const tz = new Date(Date.now() + 8 * 3600 * 1000);
+  const tomorrow = new Date(tz.getTime() + 86400000).toISOString().slice(0, 10);
+  page.onDateChange({ detail: { value: tomorrow } });
+  assert.ok(await waitFor(() => page.data.date === tomorrow && !page.data.loading), '切换日期后应重新加载场地');
+
   await page.pickVenue({ currentTarget: { dataset: { id: 1 } } });
   assert.equal(page.data.slots.length, 28, '08:00—22:00 共 28 个时隙');
   assert.ok(page.data.slots.some((s) => s.state === 'MAINTENANCE'));
