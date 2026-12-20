@@ -304,17 +304,20 @@ cd frontend/admin && pnpm install && pnpm dev          # http://localhost:5173
 | 数据库设计（表字典、索引、并发与事务） | [docs/design/数据库设计.md](docs/design/数据库设计.md) |
 | 接口契约（全部接口、错误码、脱敏、限流） | [docs/api/接口契约.md](docs/api/接口契约.md) |
 | 建表脚本与验收数据 | [db/schema.sql](db/schema.sql) · [db/seed.sql](db/seed.sql) |
+| 实践报告（≥6000 字，含 AI 帮倒忙） | [docs/实践报告.md](docs/实践报告.md) · DOCX / PDF 同目录 |
+| 答辩 PPT（14 页）与讲稿 | [docs/答辩PPT.pptx](docs/答辩PPT.pptx) · [docs/答辩准备.md](docs/答辩准备.md) |
+| 源码归档标签 | `a5-archive`（与 ZIP 中的 .git 一致） |
+| 数据库导出文件 | [db/export-2026-12-20.sql](db/export-2026-12-20.sql) |
 | AI 使用日志（≥15 条，含采纳/驳回与踩坑） | [docs/ai-log.md](docs/ai-log.md) |
 | 验收操作手册（按顺序执行 + 边界用例 + 材料清单） | [docs/验收操作手册.md](docs/验收操作手册.md) |
 | 协作规范（分支、提交、MR、冲突处理） | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 部署说明 | [deploy/README.md](deploy/README.md) |
 | 业务规则卡、小组分工与贡献表 | 附件（学习通提交） |
 
-## 13. 小组分工
+## 13. 小组分工（个人组）
 
-| 角色 | 姓名 | 学号 | 负责范围 |
-| --- | --- | --- | --- |
-| 组长 | 项目负责人 | — | 需求与规则卡、整体进度、后端预约核心 |
-| 组员 |  |  |  |
-| 组员 |  |  |  |
-| 组员 |  |  |  |
+| 角色 | 说明 | 负责范围 |
+| --- | --- | --- |
+| 项目负责人 / 唯一组员 | 本人 | 需求分析、规则卡与用例、数据库设计、后端 API、小程序、管理后台、测试、云服务器部署与运维、文档与答辩 |
+
+本项目为个人组（1 人独立完成），AI 助手作为编码与文档工具参与，所有方案均经本人核对、测试与验证。详细过程见 [docs/ai-log.md](docs/ai-log.md) 与 [docs/实践报告.md](docs/实践报告.md)。
