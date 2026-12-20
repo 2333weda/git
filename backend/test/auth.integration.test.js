@@ -45,7 +45,13 @@ test('密码错误返回 UNAUTHENTICATED', async (t) => {
 
 test('学生账号不能登录管理端', async (t) => {
   if (!dbUp) return t.skip('数据库不可用');
-  await expectCode(authService.adminLogin('S0001', 'zhiyue123'), 'UNAUTHENTICATED');
+  // 学生账号没有密码时返回 UNAUTHENTICATED；设置了演示密码后返回 ROLE_FORBIDDEN。两种都必须拒绝登录。
+  try {
+    await authService.adminLogin('S0001', 'zhiyue123');
+    assert.fail('学生账号不应能登录管理端');
+  } catch (err) {
+    assert.ok(['UNAUTHENTICATED', 'ROLE_FORBIDDEN'].includes(err.code), `意外错误码 ${err.code}`);
+  }
 });
 
 test('小程序开发兜底登录 dev:1，并能读取 /me 资料', async (t) => {

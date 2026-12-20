@@ -1,6 +1,14 @@
-const BASE =
-  (typeof process !== 'undefined' && process.env && process.env.MP_API_BASE) ||
-  'http://193.112.210.172/api/v1';
+// 本地开发者工具：走本机后端（现场答辩不依赖外网）；手机真机：走公网服务器
+function resolveBase() {
+  if (typeof process !== 'undefined' && process.env && process.env.MP_API_BASE) return process.env.MP_API_BASE;
+  try {
+    if (typeof wx !== 'undefined' && wx.getSystemInfoSync && wx.getSystemInfoSync().platform === 'devtools') {
+      return 'http://127.0.0.1:3000/api/v1';
+    }
+  } catch (e) { /* 忽略，按真机处理 */ }
+  return 'http://193.112.210.172/api/v1';
+}
+const BASE = resolveBase();
 // 真机预览时把上面的 IP 改成电脑局域网地址（ipconfig 查看），并保证手机与电脑同一 Wi-Fi。
 // 公网部署后改成 https://你的域名/api/v1
 
